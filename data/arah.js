@@ -80,6 +80,8 @@ BLOOM.eatHabits = [
 // Ritual bangun: bikin 10 menit pertama begitu mudah sampai tidak ada alasan kembali ke kasur.
 BLOOM.wakeRitual = [
   'Berdiri dulu, baru matikan alarm (alarm ditaruh jauh dari kasur)',
+  'Ucapkan syukur: sebut satu hal yang kamu syukuri pagi ini',
+  'Tarik napas panjang 3 kali sebelum melakukan apa pun',
   'Minum segelas air yang sudah disiapkan semalam',
   'Buka gorden atau keluar 5 menit: cahaya pagi memberi sinyal ke otak bahwa hari sudah mulai',
   'Cuci muka, rapikan kasur supaya tidak mengundang tidur lagi',

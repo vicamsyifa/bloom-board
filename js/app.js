@@ -226,16 +226,16 @@ R['hari-ini'] = () => {
       <span class="eyebrow">${fmtDate(d)}</span>
       <h1>${sc.done === 0 ? 'Satu langkah kecil dulu.' : sc.r >= 1 ? 'Kamu menepati harimu.' : sc.r >= .5 ? 'Setengah jalan, lanjut pelan.' : 'Sudah mulai. Itu yang tersulit.'}</h1>
       <p class="mute">${sc.done}/${sc.n} langkah · total ±${Math.round(mins / 6) / 10} jam terjadwal${L.mini ? ' · <b>mode hari berat</b>' : ''}</p>
-      ${firstTask}${nextCard}${morning}${moodCard}
+      ${firstTask}${nextCard}${morning}${moodCard}${comebackCard(d, p)}
       <div class="card mt"><div class="row between"><h2>Jadwal hari ini</h2><div class="row"><button class="btn sm ghost" data-a="mini">${L.mini ? 'Kembali ke jadwal penuh' : 'Hari berat? Pakai versi mini'}</button><button class="btn sm ghost" data-a="addExtra" data-d="${d}">+ Tugas</button></div></div>
       ${list}<div class="slot">Tidur</div><p class="small mute" style="margin:0">Pukul ${esc(S.settings.sleep)}: lampu mati, HP dicas jauh dari kasur. Tidur cukup membuat bangun pagi jauh lebih mudah.</p></div>
     </div>
     <div class="stack">
       <div class="card mint"><div class="row between"><div><span class="eyebrow">Kebun 4 minggu</span><h2>${st} hari tidak nol</h2></div><div style="width:64px">${flower(Math.max(1, levelOf(d)), 0, true)}</div></div>
         <p class="small">Satu bunga untuk setiap hari dengan minimal 2 langkah selesai. Hari berat dengan versi mini tetap menumbuhkan bunga.</p>${gardenHtml()}</div>
+      ${awareCard(d)}
       ${todayCounters(d)}
       ${deadlineCard()}
-      <div class="card lilac"><span class="eyebrow">Pengingat kecil</span><p class="hand">${esc(quote())}</p></div>
     </div></section>`;
 };
 function gardenHtml() {
@@ -262,6 +262,56 @@ function deadlineCard() {
 }
 const QUOTES = ['Kecil tapi setiap hari mengalahkan besar tapi sesekali.', 'Hari berat cukup versi mini. Yang penting tidak nol.', 'Kamu tidak harus tahu seluruh jalan. Cukup langkah berikutnya.', 'Satu lamaran lagi adalah satu kemungkinan lagi.', 'Mood ikut tindakan, bukan sebaliknya. Mulai 2 menit saja.', 'Gagal sehari itu wajar. Jangan gagal dua hari berturut-turut.', 'Bandingkan dirimu dengan kemarin, bukan dengan orang lain.', 'Passion sering muncul setelah mencoba, bukan sebelum.', 'Istirahat juga bagian dari jadwal.', 'Pelan-pelan tetap sampai.'];
 const quote = () => QUOTES[diffDays('2026-01-01', today()) % QUOTES.length];
+
+/* ---------- sadar: syukur, napas, apresiasi, kembali ---------- */
+// Dua pegangan: takut yang sehat supaya tidak diam di tempat, syukur supaya hati tenang.
+const AWARE = {
+  pagi: ['Kamu masih diberi pagi ini. Sebut satu hal yang kamu syukuri sebelum memulai.', 'Tarik napas pelan. Hari ini tidak harus sempurna, cukup dijalani langkah demi langkah.', 'Waktu terus berjalan, dan hari ini adalah bagian dari hidupmu yang tidak akan terulang. Gunakan satu jam pertamanya dengan sadar.'],
+  siang: ['Berhenti sebentar. Bahu turun, rahang lepas, tarik napas panjang tiga kali.', 'Sudah sejauh apa hari ini? Apa pun hasilnya, kamu sedang bergerak, dan itu layak dihargai.', 'Kalau pagi tadi berantakan, siang ini tetap bisa jadi awal yang baru.'],
+  malam: ['Sebelum tidur: apa yang kamu syukuri hari ini? Sekecil apa pun.', 'Apresiasi dirimu. Kamu sudah bertahan dan berusaha hari ini.', 'Hari yang tidak sesuai rencana bukan hari yang gagal. Yang penting besok kamu ingat dan kembali.']
+};
+const BALANCE = [['Takut yang sehat', 'Hidupku sedang berjalan sekarang, bukan nanti. Aku tidak mau diam di tempat, jadi aku ambil satu langkah hari ini.', 'red'], ['Syukur', 'Aku masih diberi kesempatan, kesehatan, dan orang-orang yang peduli. Dengan itu aku bisa tenang sambil berusaha.', 'ok']];
+function awareCard(d) {
+  const hr = new Date().getHours(), slot = hr < 11 ? 'pagi' : hr < 18 ? 'siang' : 'malam';
+  const xs = AWARE[slot], msg = xs[(diffDays('2026-01-01', d) + hr) % xs.length], L = S.log[d] || {};
+  return `<div class="card lilac"><span class="eyebrow">Jeda sadar · ${slot}</span><p class="hand" style="font-size:24px">${esc(msg)}</p>
+    <div class="bal mt">${BALANCE.map(([n, t, c]) => `<div><span class="chip ${c}">${n}</span><p class="small">${esc(t)}</p></div>`).join('')}</div>
+    <div class="row mt"><button class="btn sm pri" data-a="breathe">Napas 1 menit</button><button class="btn sm" data-a="grateful">Aku bersyukur atas…</button>${(L.breath || 0) ? `<span class="small mute">napas sadar hari ini: ${L.breath}×</span>` : ''}</div>
+    ${(L.thanks || []).length ? `<p class="small mt">Syukur hari ini: ${L.thanks.map(esc).join(' · ')}</p>` : ''}</div>`;
+}
+// Pesan "kembali": muncul saat ada langkah yang terlewat atau kemarin kosong. Tidak menghakimi.
+function comebackCard(d, p) {
+  const n = hm2m(nowHM()), missed = p.filter(h => h.time && hm2m(h.time) + (+h.min || 0) + 30 < n && !doneVal(h, d)).length;
+  const y = addDays(d, -1), yZero = S.log[y] && !notZero(y) || (!S.log[y] && Object.keys(S.log).some(k => k < y));
+  if (!missed && !yZero) return '';
+  const t = yZero && !missed ? 'Kemarin kosong? Hari ini hari kembali.' : `${missed} langkah tadi terlewat. Itu bukan gagal.`;
+  return `<div class="card mint mt"><span class="eyebrow">Kembali lagi</span><h3 style="margin:4px 0">${t}</h3>
+    <p class="small">Konsisten bukan berarti tidak pernah bolong. Konsisten berarti kamu ingat, lalu kembali. Lewati yang sudah lewat tanpa rasa bersalah, mulai dari langkah berikutnya. Kalau terasa berat, pakai versi mini.</p>
+    <div class="row mt"><button class="btn sm" data-a="breathe">Tarik napas dulu</button>${(S.log[d] || {}).mini ? '' : '<button class="btn sm ghost" data-a="mini">Pakai versi mini</button>'}</div></div>`;
+}
+function breatheModal() {
+  // 4 detik tarik, 4 tahan, 6 buang × 4 putaran ≈ 1 menit
+  modal(`<div class="focus"><span class="eyebrow">Napas 1 menit</span><h2 style="margin-top:6px">Ikuti lingkarannya</h2>
+    <div class="breath"><div class="orb" id="orb"></div><div class="bt" id="bt">Siap?</div></div>
+    <p class="small mute" id="bc">Tarik 4 detik · tahan 4 · hembuskan 6. Empat putaran.</p>
+    <div class="row mt" style="justify-content:center"><button class="btn pri" id="bgo">Mulai</button></div>
+    <p class="small mt" id="bend" hidden>Kamu sudah memberi dirimu satu menit. Terima kasih sudah merawat diri.</p></div>`);
+  $('#bgo').onclick = () => {
+    $('#bgo').hidden = true; let r = 0; const tok = breatheModal.tok = {};
+    const ph = [['Tarik napas…', 4, 'in'], ['Tahan…', 4, 'hold'], ['Hembuskan pelan…', 6, 'out']];
+    const step = (i) => {
+      if (!$('#orb') || breatheModal.tok !== tok) return;
+      if (i === 3) { r++; if (r >= 4) { $('#bt').textContent = 'Selesai'; $('#orb').className = 'orb'; $('#bend').hidden = false; const L = dayLog(today()); L.breath = (L.breath || 0) + 1; stamp(L); save(); return; } i = 0; }
+      const [t, sec, c] = ph[i]; $('#bt').textContent = t; $('#orb').className = 'orb ' + c; $('#orb').style.transitionDuration = sec + 's'; $('#bc').textContent = `Putaran ${r + 1} dari 4`;
+      setTimeout(() => step(i + 1), sec * 1000);
+    };
+    step(0);
+  };
+}
+function gratefulModal() {
+  modal(`<h2>Aku bersyukur atas…</h2><p class="small mute">Sekecil apa pun: bisa bangun, makan enak, kabar dari teman, satu lamaran terkirim.</p><form id="fG2" class="stack mt"><input type="text" name="t" required autofocus><button class="btn pri">Simpan</button></form>`);
+  $('#fG2').onsubmit = e => { e.preventDefault(); const L = dayLog(today()); (L.thanks = L.thanks || []).push(e.target.t.value.trim()); stamp(L); save(); closeModal(); toast('Alhamdulillah. Tersimpan.'); render(); };
+}
 
 /* ---------- mode fokus ---------- */
 let focusT = { id: null, end: 0, left: 0, h: null };
@@ -329,12 +379,14 @@ function closeDayModal(d = today()) {
     <div><label class="f">Kegiatan yang memberi energi hari ini<span class="h">Ini petunjuk passionmu. Pola terlihat setelah 3–4 minggu di halaman Arah hidup.</span></label>${tags(up, 'up')}</div>
     <div><label class="f">Kegiatan yang menguras energi</label>${tags(dn, 'down')}</div>
     <div><label class="f">Kebiasaan makan</label><ul class="checks">${(B.eatHabits || []).map(([k, t]) => `<li><label><input type="checkbox" name="eat" value="${k}" ${eat[k] ? 'checked' : ''}> ${esc(t)}</label></li>`).join('')}</ul></div>
-    <label class="f">Satu hal yang aku syukuri<input type="text" name="grat" value="${esc(L.grat || '')}"></label>
+    <label class="f">Satu hal yang aku syukuri hari ini<input type="text" name="grat" value="${esc(L.grat || '')}"></label>
+    <label class="f">Apresiasi untuk diriku<span class="h">Tulis seperti ke sahabat: "Terima kasih sudah tetap mencoba walau lelah."</span><input type="text" name="appr" value="${esc(L.appr || '')}"></label>
+    <p class="tip ok small">Kalau hari ini banyak yang terlewat, tidak apa-apa. Kamu sudah sampai di sini dan masih peduli. Besok kembali lagi.</p>
     <div class="row"><button class="btn pri">Simpan & tutup hari</button></div></form>`);
   $('#fClose').onsubmit = e => {
     e.preventDefault(); const f = new FormData(e.target), Lg = dayLog(d);
     Lg.wins = [0, 1, 2].map(i => (f.get('w' + i) || '').trim()); Lg.up = f.getAll('up'); Lg.down = f.getAll('down');
-    Lg.eat = Object.fromEntries(f.getAll('eat').map(k => [k, 1])); Lg.grat = (f.get('grat') || '').trim();
+    Lg.eat = Object.fromEntries(f.getAll('eat').map(k => [k, 1])); Lg.grat = (f.get('grat') || '').trim(); Lg.appr = (f.get('appr') || '').trim();
     stamp(Lg); save(); closeModal(); toast('Hari ini tercatat. Istirahat yang tenang.'); render();
   };
 }
@@ -417,6 +469,8 @@ function icsExport() {
     const v = view_(h, s);
     ev(h.id, { name: v.kind === 'gerak' ? 'Olahraga' : v.name, time: h.time }, s, v.min || 10, h.every ? `FREQ=DAILY;INTERVAL=${h.every}` : `FREQ=WEEKLY;BYDAY=${h.days.map(i => BY[i]).join(',')}`, h.target);
   });
+  ev('jeda-siang', { name: 'Jeda sadar: napas 1 menit & syukur', time: '12:30' }, t, 5, 'FREQ=DAILY', 'Tarik napas. Takut yang sehat supaya bergerak, syukur supaya tenang. Terlewat bukan gagal: ingat lalu kembali.');
+  ev('jeda-sore', { name: 'Kembali lagi: lanjut langkah berikutnya', time: '15:30' }, t, 5, 'FREQ=DAILY', 'Kalau tadi terlewat, tidak apa-apa. Buka Bloom Board dan lanjut dari langkah berikutnya.');
   ev('tidur', { name: 'Tidur: HP jauh dari kasur', time: S.settings.sleep }, t, 10, 'FREQ=DAILY', 'Tidur cukup supaya bangun pagi mudah');
   lines.push('END:VCALENDAR');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/calendar' })); a.download = 'jadwal-bloom-board.ics'; a.click();
@@ -812,7 +866,8 @@ R.arah = () => {
     <div class="card"><h3>Nilai hidupku</h3><p class="small mute">Pilih 5 yang paling penting. Saat bingung memilih tawaran, kembali ke sini.</p><div class="row mt">${(B.values || []).map(v => `<button class="chip ${vals.includes(v) ? 'red' : ''}" style="border:0;cursor:pointer" data-a="val" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div></div>
     <div class="card"><h3>Tiga versi hidupku 5 tahun lagi</h3><p class="small mute">Dari buku Designing Your Life: (1) jalur yang sekarang kamu jalani, (2) kalau jalur itu tiba-tiba hilang, (3) kalau uang dan pendapat orang tidak jadi masalah.</p>
       <form id="fOd" class="stack mt">${[['a', 'Versi 1'], ['b', 'Versi 2'], ['c', 'Versi 3']].map(([k, n]) => `<label class="f">${n}<textarea name="${k}">${esc((C.odyssey || {})[k] || '')}</textarea></label>`).join('')}<div><button class="btn sm pri">Simpan</button></div></form></div>
-    <div class="card butter"><h3>Bukti kemajuan · ${nWins} kemenangan</h3><p class="small">Saat merasa tertinggal, baca ulang ini. Semua ini kamu yang melakukannya.</p>${wins.slice(0, 10).map(([d, L]) => `<p class="small"><b>${fmtShort(d)}</b> · ${L.wins.filter(Boolean).map(esc).join(' · ')}</p>`).join('') || '<p class="small mute">Belum ada. Isi "Tutup hari" malam ini.</p>'}</div>
+    <div class="card butter"><h3>Bukti kemajuan · ${nWins} kemenangan</h3><p class="small">Saat merasa tertinggal, baca ulang ini. Semua ini kamu yang melakukannya.</p>${wins.slice(0, 10).map(([d, L]) => `<p class="small"><b>${fmtShort(d)}</b> · ${L.wins.filter(Boolean).map(esc).join(' · ')}${L.appr ? `<br><i>${esc(L.appr)}</i>` : ''}</p>`).join('') || '<p class="small mute">Belum ada. Isi "Tutup hari" malam ini.</p>'}</div>
+    <div class="card mint"><h3>Jurnal syukur</h3>${Object.entries(S.log).filter(([, L]) => L.grat || (L.thanks || []).length).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 12).map(([d, L]) => `<p class="small"><b>${fmtShort(d)}</b> · ${[...(L.thanks || []), L.grat].filter(Boolean).map(esc).join(' · ')}</p>`).join('') || '<p class="small mute">Belum ada. Tekan "Aku bersyukur atas…" di Hari ini.</p>'}</div>
     <div class="card sky"><h3>Kalau beratnya terasa terlalu lama</h3><p class="small">Merasa sedih dan lelah saat belum dapat kerja itu sangat umum dan bukan tanda kamu lemah. Tapi kalau perasaan itu menetap lebih dari 2 minggu, mengganggu tidur atau makan, atau muncul pikiran menyakiti diri, ceritakan ke orang yang kamu percaya dan cari bantuan profesional (psikolog puskesmas, layanan konseling kampus/alumni).</p>${hl && hl.number ? `<p class="small"><b>${esc(hl.name)}:</b> ${esc(hl.number)}${hl.note ? ' · ' + esc(hl.note) : ''}${hl.url ? ` · <a href="${esc(hl.url)}" target="_blank" rel="noopener">info ↗</a>` : ''}</p>` : ''}</div>
   </div></div></section>`;
 };
@@ -864,7 +919,7 @@ R.review = () => {
   const wakes = days.map(d => (S.log[d] || {}).wake).filter(Boolean);
   const R0 = S.reviews[wk] || {};
   const past = Object.keys(S.reviews).filter(k => k !== wk && !S.reviews[k].del).sort().reverse();
-  const Q = [['good', 'Apa yang berjalan baik minggu ini?'], ['block', 'Apa yang paling menghambat? (tanpa menyalahkan diri)'], ['change', 'Satu hal kecil yang aku ubah minggu depan'], ['focus', 'Fokus utama minggu depan']];
+  const Q = [['thanks', 'Apa yang aku syukuri minggu ini?'], ['good', 'Apa yang berjalan baik minggu ini?'], ['block', 'Apa yang paling menghambat? (tanpa menyalahkan diri)'], ['change', 'Satu hal kecil yang aku ubah minggu depan'], ['focus', 'Fokus utama minggu depan']];
   return `<section class="band"><div class="row between"><div><span class="eyebrow">Review mingguan · ${fmtShort(wk)} – ${fmtShort(addDays(wk, 6))}</span><h1>Lihat, jangan hakimi.</h1></div>
   <div class="row"><button class="btn sm ghost" data-a="wk" data-v="-7">‹ Minggu lalu</button>${wk < weekKey(t) ? '<button class="btn sm ghost" data-a="wk" data-v="7">Berikutnya ›</button>' : ''}</div></div>
   <div class="grid2 mt"><div class="stack">
@@ -877,7 +932,7 @@ R.review = () => {
     ${past.length ? `<div class="card"><h3>Review sebelumnya</h3>${past.slice(0, 6).map(k => `<details><summary>${fmtShort(k)} – ${fmtShort(addDays(k, 6))}</summary>${Q.map(([q, n]) => S.reviews[k][q] ? `<p class="small"><b>${n}</b><br>${esc(S.reviews[k][q])}</p>` : '').join('')}</details>`).join('')}</div>` : ''}
   </div></div></section>`;
 };
-R.review.after = () => { const f = $('#fRv'); if (f) f.onsubmit = e => { e.preventDefault(); const d = new FormData(f); S.reviews[tab.wk || weekKey(today())] = stamp(Object.fromEntries(['good', 'block', 'change', 'focus'].map(k => [k, String(d.get(k) || '').trim()]))); save(); toast('Review tersimpan. Minggu baru, lembar baru.'); render(); }; };
+R.review.after = () => { const f = $('#fRv'); if (f) f.onsubmit = e => { e.preventDefault(); const d = new FormData(f); S.reviews[tab.wk || weekKey(today())] = stamp(Object.fromEntries(['thanks', 'good', 'block', 'change', 'focus'].map(k => [k, String(d.get(k) || '').trim()]))); save(); toast('Review tersimpan. Minggu baru, lembar baru.'); render(); }; };
 
 /* ---------- PENGATURAN ---------- */
 R.pengaturan = () => {
@@ -1002,6 +1057,7 @@ const A = {
   fgo: el => { if (focusT.end) { focusT.left = Math.max(0, (focusT.end - Date.now()) / 1000); focusT.end = 0; el.textContent = 'Lanjutkan'; } else { focusT.end = Date.now() + (focusT.left || 600) * 1000; el.textContent = 'Jeda'; tickClock(); } },
   fdone: el => { setDone(el.dataset.id, today(), +el.dataset.v); focusT = { id: null, end: 0, left: 0, h: clearInterval(focusT.h) }; document.title = 'Bloom Board'; closeModal(); toast(+el.dataset.v === 1 ? 'Selesai. Kamu menepati janji ke dirimu sendiri.' : 'Versi mini selesai. Tetap dihitung!'); render(); },
   wake: () => doWake(),
+  breathe: () => breatheModal(), grateful: () => gratefulModal(),
   ritual: el => { const L = dayLog(today()); L.ritual = L.ritual || {}; L.ritual[el.dataset.i] = el.checked ? 1 : 0; stamp(L); save(); if ((B.wakeRitual || []).every((_, i) => L.ritual[i])) { toast('Ritual pagi selesai. Hari ini sudah dimulai dengan menang.'); render(); } },
   mood: el => { const L = dayLog(today()); L.mood = +el.dataset.v; if (L.mood <= 2) L.mini = true; stamp(L); save(); toast(L.mood <= 2 ? 'Oke. Hari ini pakai versi mini. Kecil tetap dihitung.' : 'Tercatat. Yuk mulai dari langkah berikutnya.'); render(); },
   mini: () => { const L = dayLog(today()); L.mini = !L.mini; stamp(L); save(); render(); },
