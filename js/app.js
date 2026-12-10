@@ -33,7 +33,7 @@ const H0 = [
   { id: 'gerak', kind: 'gerak', name: 'Olahraga', time: '05:45', min: 0, days: ALL, target: 'Konsisten dulu, bukan berat. Level naik tiap 2 minggu.', mini: 'Jalan 5 menit di luar rumah' },
   { id: 'inggris', name: 'Bahasa Inggris · TOEFL 30 Hari', time: '07:30', min: 45, days: [1, 2, 3, 4, 5, 6], target: 'Selesaikan tugas hari ini di aplikasi TOEFL 30 Hari. Target: skor naik.', mini: '10 kartu kosakata saja', link: TOEFL_URL },
   { id: 'lamar', kind: 'lamar', name: 'Kirim 3 lamaran', time: '08:30', min: 60, days: WD, target: 'Minimal 3 lamaran terkirim dan tercatat hari ini', mini: 'Kirim 1 lamaran' },
-  { id: 'ceklamar', name: 'Cek email & status lamaran', time: '09:30', min: 10, days: WD, target: 'Balas email, perbarui status, follow up lamaran 10+ hari', mini: 'Buka email sekali' },
+  { id: 'ceklamar', name: 'Cek email & status lamaran', time: '09:30', min: 10, days: WD, target: 'Balas email, perbarui status, follow-up lamaran 7+ hari', mini: 'Buka email sekali' },
   { id: 'course', kind: 'course', name: 'Lanjutkan course', time: '10:00', min: 45, days: [1, 3, 5], target: 'Sertifikat selesai lalu diunggah ke LinkedIn', mini: 'Tonton 1 video course' },
   { id: 'peluang', kind: 'peluang', name: 'Radar peluang: beasiswa, BUMN, CPNS', time: '13:00', min: 30, days: [2, 5], target: 'Cek 3 sumber resmi, simpan peluang yang cocok beserta tenggatnya', mini: 'Buka 1 sumber resmi' },
   { id: 'azkie', name: 'Editan Azkie English', time: '13:30', min: 90, days: [2, 4, 6], target: 'Editan selesai sesuai tenggat', mini: 'Kerjakan 15 menit dulu' },
@@ -48,8 +48,8 @@ const H0 = [
 const HOW = {
   bangun: B.wakeRitual || [],
   inggris: ['Buka aplikasi TOEFL 30 Hari (tombol di bawah)', 'Kerjakan langkah hari ini berurutan dari atas', 'Kalau waktunya habis, tandai yang selesai saja. Besok lanjut'],
-  lamar: ['Buka Peluang → Cari cepat atau Radar, pilih 3 lowongan yang syaratnya kamu penuhi minimal 60%', 'Sesuaikan CV dan surat lamaran untuk setiap lowongan', 'Jalankan "Cek sebelum kirim" (muncul saat mencatat lamaran)', 'Kirim, lalu catat di Lamaran supaya hitungan 3/3 terisi'],
-  ceklamar: ['Buka email (termasuk folder spam/promosi)', 'Perbarui status lamaran yang ada kabarnya', 'Follow up lamaran yang sudah 10+ hari tanpa kabar (template ada di Lamaran)'],
+  lamar: ['Buka Peluang → Cari cepat atau Radar, pilih 3 lowongan yang syaratnya kamu penuhi minimal 60%', 'Sesuaikan CV dan surat lamaran untuk setiap lowongan', 'Buka "Cek sebelum kirim" di form Tambah lamaran', 'Kirim, lalu langsung catat di Lamaran supaya hitungan harian terisi'],
+  ceklamar: ['Buka email (termasuk folder spam/promosi)', 'Perbarui status lamaran yang ada kabarnya', 'Follow-up lamaran yang sudah 7+ hari tanpa kabar (template ada di Lamaran)'],
   course: ['Lanjutkan dari video/modul terakhir', 'Tulis 1 hal yang kamu pelajari di catatan', 'Perbarui persen progres course di Pengaturan', 'Kalau sertifikat sudah keluar: LinkedIn → Add section → Licenses & certifications'],
   peluang: ['Buka Peluang → Sumber resmi, cek 3 sumber yang disarankan hari ini', 'Simpan yang cocok ke "Daftarku" beserta tenggatnya', 'Tandai sumber yang sudah dicek'],
   azkie: ['Lihat daftar editan dan tenggatnya', 'Kerjakan yang tenggatnya paling dekat', 'Ekspor, kirim, dan catat pemasukannya di Uang kalau sudah dibayar'],
@@ -65,7 +65,7 @@ const HOW = {
 /* ---------- penyimpanan ---------- */
 const KEY = 'bloom.v2';
 const blank = () => ({
-  settings: { u: 0, name: 'Vica', wake: '05:30', sleep: '22:00', start: today(), apTarget: 3, height: 0, goalKg: 0, course: '', coursePct: 0, courseEnd: '', toefl: TOEFL_URL },
+  settings: { u: 0, name: 'Vica', wake: '05:30', sleep: '22:00', start: today(), apTarget: 3, height: 0, goalKg: 0, course: '', coursePct: 0, courseEnd: '', toefl: TOEFL_URL, apTotal: 100, apDeadline: '2026-12-31', radarSeen: '', cv: 'Lulusan S1 Teknik Robotika dan Kecerdasan Buatan, Universitas Airlangga (2022–2026), IPK 3,56. Skripsi: sistem inspeksi barcode otomatis dengan RT-DETRv2 (object detection, computer vision). Magang di PT Yamaha Musical Products Indonesia: inspeksi cacat otomatis dan monitoring tangki plating. Proyek: aplikasi deteksi obat TB (YOLOv8, OpenCV, Flask), smart parking IoT (Arduino, ESP8266, sensor), aplikasi risiko utang dengan Gemini API (FastAPI, React, Firestore). Skill: Python, PyTorch, YOLO, OpenCV, computer vision, deep learning, machine learning, FastAPI, Flask, React, REST API, Git, Arduino, IoT, sensor, control system, automation, video editing, presentation, English.' },
   habits: {}, log: {}, apps: {}, opps: {}, checked: {}, tx: {}, budget: { u: 0, cats: {}, save: 0 }, goals: {}, body: {}, compass: {}, paths: {}, exps: {}, reviews: {}, reads: {}
 });
 let S = null;
@@ -108,7 +108,7 @@ function view_(h, d) {
     x.min = home ? L.home : L.walk; x.lvl = L.lvl;
     x.target = `Level ${L.lvl}. ${L.note}`;
   }
-  if (h.kind === 'lamar') x.name = `Kirim ${S.settings.apTarget} lamaran`;
+  if (h.kind === 'lamar') x.name = `Kirim ${dailyTarget()} lamaran`;
   if (h.kind === 'course' && S.settings.course) x.name = 'Course: ' + S.settings.course;
   if (h.kind === 'kulik') x.name = dow(d) === 6 ? 'Kulik konten' : 'Kulik bisnis & peluang cuan';
   return x;
@@ -126,12 +126,12 @@ function plan(d) {
   (L.extra || []).forEach(x => list.push({ id: 'x:' + x.id, name: x.t, time: x.time || '', min: x.min || 0, extra: true, target: 'Tugas tambahan hari ini' }));
   return list.sort((a, b) => (a.time ? hm2m(a.time) : 2000) - (b.time ? hm2m(b.time) : 2000));
 }
-function sentOn(d) { return live(S.apps).filter(([, a]) => a.d === d && a.st !== 'simpan').length; }
+function sentOn(d) { return live(S.apps).filter(([, a]) => a.d === d).length; }
 // 1 = selesai, 0.5 = versi mini, 0 = belum
 function doneVal(h, d) {
   const L = S.log[d] || {}, m = (L.done || {})[h.id];
   if (h.extra) { const x = (L.extra || []).find(e => 'x:' + e.id === h.id); return x && x.done ? 1 : 0; }
-  if (h.kind === 'lamar') { const n = sentOn(d); if (n >= S.settings.apTarget) return 1; if (n >= 1) return Math.max(0.5, m || 0); }
+  if (h.kind === 'lamar') { const n = sentOn(d); if (n >= dailyTarget()) return 1; if (n >= 1) return Math.max(0.5, m || 0); }
   if (h.kind === 'wake' && L.wake) return m === 0.5 ? 0.5 : 1;
   if (h.kind === 'uang' && (L.noSpend || live(S.tx).some(([, t]) => t.d === d))) return 1;
   if (h.kind === 'close' && (L.wins || []).filter(Boolean).length) return (L.wins || []).filter(Boolean).length >= 3 ? 1 : 0.5;
@@ -176,10 +176,11 @@ function render() {
   const fn = R[h] || R['hari-ini'];
   $$('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + (R[h] ? h : 'hari-ini')));
   view.innerHTML = fn();
+  const pn = $('#nav a[href="#peluang"]'), rn = h === 'peluang' ? 0 : radarNew(); if (pn) pn.innerHTML = 'Peluang' + (rn ? ` <span class="badge">${rn}</span>` : '');
   if (fn.after) fn.after();
   plantMini();
 }
-window.addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
+window.addEventListener('hashchange', () => { if (!location.hash.startsWith('#peluang')) radarSeenBefore = null; render(); scrollTo(0, 0); });
 
 /* ---------- HARI INI ---------- */
 const MOODS = [[1, 'Berat'], [2, 'Lelah'], [3, 'Biasa'], [4, 'Baik'], [5, 'Semangat']];
@@ -195,7 +196,7 @@ function blockRow(h, d, isNow) {
     <div class="act">${v === 1 ? '' : `<button class="btn sm ${isNow ? 'pri' : 'ghost'}" data-a="focus" data-id="${esc(h.id)}">Mulai</button>`}</div></li>`;
 }
 function progressHint(h, d) {
-  if (h.kind === 'lamar') return `${sentOn(d)}/${S.settings.apTarget} terkirim hari ini`;
+  if (h.kind === 'lamar') return `${sentOn(d)}/${dailyTarget()} terkirim hari ini`;
   if (h.kind === 'course' && S.settings.course) return `Progres ${S.settings.coursePct || 0}%${S.settings.courseEnd ? ' · target selesai ' + fmtShort(S.settings.courseEnd) : ''}`;
   return '';
 }
@@ -248,10 +249,10 @@ function todayCounters(d) {
   const m = d.slice(0, 7), out = live(S.tx).filter(([, t]) => t.t === 'out' && t.d.startsWith(m)).reduce((s, [, t]) => s + t.a, 0);
   const fu = live(S.apps).filter(([, a]) => needFU(a)).length;
   return `<div class="card"><span class="eyebrow">Angka penting</span><div class="stats mt">
-    <div class="stat"><b>${sentOn(d)}/${S.settings.apTarget}</b><span>lamaran hari ini</span></div>
+    <div class="stat"><b>${sentOn(d)}/${dailyTarget()}</b><span>lamaran hari ini</span></div>
     <div class="stat"><b>${sent}</b><span>lamaran minggu ini</span></div>
     <div class="stat"><b>${rp(out).replace('Rp ', 'Rp ')}</b><span>keluar bulan ini</span></div></div>
-    ${fu ? `<p class="tip mt"><a href="#lamaran">${fu} lamaran sudah 10+ hari tanpa kabar. Saatnya follow up →</a></p>` : ''}</div>`;
+    ${fu ? `<p class="tip mt"><a href="#lamaran" data-a="apf" data-v="follow">${fu} lamaran sudah 7+ hari tanpa kabar. Saatnya follow-up →</a></p>` : ''}${radarNew() ? `<p class="tip ok mt"><a href="#peluang">${radarNew()} peluang baru di Radar →</a></p>` : ''}</div>`;
 }
 function deadlineCard() {
   const t = today();
@@ -422,93 +423,197 @@ function icsExport() {
   toast('File jadwal diunduh. Impor ke Google Calendar.');
 }
 
-/* ---------- LAMARAN ---------- */
-const AST = [['simpan', 'Disimpan, belum kirim', ''], ['kirim', 'Terkirim', 'sky'], ['screen', 'Dilihat / screening', 'lilac'], ['tes', 'Tes / psikotes', 'warn'], ['interview', 'Interview', 'warn'], ['offer', 'Offer', 'ok'], ['tolak', 'Ditolak', 'red'], ['ghost', 'Tidak ada kabar', '']];
-const ASTN = Object.fromEntries(AST.map(a => [a[0], a]));
-const SRC = ['LinkedIn', 'Glints', 'JobStreet', 'Kalibrr', 'Dealls', 'Karirhub Kemnaker', 'Web resmi perusahaan', 'Rekrutmen BUMN', 'Instagram', 'Email langsung', 'Referral / kenalan', 'Job fair', 'Lainnya'];
-const needFU = a => ['kirim', 'screen'].includes(a.st) && a.d && diffDays(a.d, today()) >= 10 && !(a.fu && diffDays(a.fu, today()) < 10);
-R.lamaran = () => {
-  const all = live(S.apps).map(([id, a]) => Object.assign({ id }, a)).sort((a, b) => (b.d || '').localeCompare(a.d || '') || (b.u - a.u));
-  const f = tab.ap || 'semua', q = (tab.apq || '').toLowerCase();
-  const xs = all.filter(a => (f === 'semua' || (f === 'fu' ? needFU(a) : a.st === f)) && (!q || (a.co + ' ' + a.role + ' ' + (a.nt || '')).toLowerCase().includes(q)));
-  const cnt = k => all.filter(a => a.st === k).length, sent = all.filter(a => a.st !== 'simpan').length;
-  const resp = all.filter(a => ['screen', 'tes', 'interview', 'offer', 'tolak'].includes(a.st)).length;
-  const t = today(), wk = weekKey(t); let wsent = 0; for (let i = 0; i < 7; i++) wsent += sentOn(addDays(wk, i));
-  const days = [...Array(14)].map((_, i) => addDays(t, i - 13));
-  const mx = Math.max(S.settings.apTarget, ...days.map(sentOn));
-  return `<section class="band"><div class="row between"><div><span class="eyebrow">Pencatat lamaran</span><h1>Setiap lamaran adalah satu pintu.</h1></div>
-  <div class="row"><button class="btn pri" data-a="addApp">+ Catat lamaran</button></div></div>
-  <div class="grid2 mt"><div class="card"><div class="stats">
-    <div class="stat"><b>${sentOn(t)}/${S.settings.apTarget}</b><span>hari ini</span></div><div class="stat"><b>${wsent}/${S.settings.apTarget * 5}</b><span>minggu ini</span></div>
-    <div class="stat"><b>${sent}</b><span>total terkirim</span></div><div class="stat"><b>${pct(resp, sent)}%</b><span>dapat respons</span></div></div>
-    <svg class="svgc mt" viewBox="0 0 420 90" role="img" aria-label="Lamaran terkirim 14 hari terakhir">${days.map((d, i) => { const n = sentOn(d), h = n / mx * 60; return `<rect x="${i * 30 + 4}" y="${70 - h}" width="22" height="${Math.max(h, 1.5)}" rx="4" fill="${n >= S.settings.apTarget ? '#d9577f' : n ? '#f3a7c1' : '#f1c9d8'}"/><text x="${i * 30 + 15}" y="86" text-anchor="middle" font-size="10" fill="#93607a">${parseYmd(d).getDate()}</text>${n ? `<text x="${i * 30 + 15}" y="${66 - h}" text-anchor="middle" font-size="10" fill="#6b1a3a">${n}</text>` : ''}`; }).join('')}<line x1="0" x2="420" y1="${70 - S.settings.apTarget / mx * 60}" y2="${70 - S.settings.apTarget / mx * 60}" stroke="#6b1a3a" stroke-dasharray="4 4"/></svg>
-    <p class="small mute">Garis putus-putus = target harian. Rata-rata respons lamaran online memang rendah, jadi jumlah dan konsistensi yang menentukan.</p></div>
-  <div class="card butter"><h3>Template follow up</h3><p class="small">Kirim ke email HR atau pesan LinkedIn 10–14 hari setelah melamar:</p>
-    <p class="small" style="background:var(--panel);padding:10px 12px;border-radius:10px" id="fuT">Selamat pagi Bapak/Ibu. Saya Vica Mawaddatus Syifa, lulusan Teknik Robotika dan Kecerdasan Buatan Universitas Airlangga. Pada [tanggal] saya melamar posisi [posisi] di [perusahaan]. Saya ingin menanyakan perkembangan proses seleksinya, dan saya tetap sangat tertarik untuk berkontribusi. Terima kasih atas waktunya.</p>
-    <button class="btn sm" data-a="copy" data-t="fuT">Salin template</button></div></div>
-  <div class="funnel mt2">${[['semua', 'Semua', all.length], ['fu', 'Perlu follow up', all.filter(needFU).length], ...AST.map(([k, n]) => [k, n, cnt(k)])].map(([k, n, c]) => `<button class="${f === k ? 'on' : ''}" data-a="apf" data-v="${k}"><b>${c}</b><span>${n}</span></button>`).join('')}</div>
-  <div class="row mt"><input type="search" id="apq" placeholder="Cari perusahaan, posisi, catatan…" value="${esc(tab.apq || '')}" style="max-width:420px"><button class="btn sm ghost" data-a="exportApps">Ekspor CSV</button><button class="btn sm ghost" data-a="importApps">Impor dari Bloom Board lama</button></div>
-  <div class="list mt">${xs.length ? xs.map(appItem).join('') : `<div class="card"><p>${all.length ? 'Tidak ada yang cocok dengan filter ini.' : 'Belum ada lamaran tercatat. Catat yang pertama, atau impor dari Bloom Board lama.'}</p></div>`}</div></section>`;
-};
-R.lamaran.after = () => { const q = $('#apq'); if (q) q.oninput = () => { tab.apq = q.value; clearTimeout(q.h); q.h = setTimeout(() => { const p = q.selectionStart; render(); const n = $('#apq'); n.focus(); n.setSelectionRange(p, p); }, 300); }; };
-function appItem(a) {
-  const s = ASTN[a.st] || AST[1], age = a.d ? diffDays(a.d, today()) : 0;
-  return `<div class="item"><div class="h"><div><b>${esc(a.co)}</b> <span class="mute">· ${esc(a.role)}</span></div>
-    <div class="row"><select data-a="apSt" data-id="${a.id}" aria-label="Status">${AST.map(([k, n]) => `<option value="${k}" ${k === a.st ? 'selected' : ''}>${n}</option>`).join('')}</select><button class="btn sm ghost" data-a="editApp" data-id="${a.id}">Ubah</button></div></div>
-    <div class="row small"><span class="chip ${s[2]}">${s[1]}</span>${a.d ? `<span class="mute">${fmtShort(a.d)} · ${age} hari lalu</span>` : ''}${a.src ? `<span class="mute">via ${esc(a.src)}</span>` : ''}${a.loc ? `<span class="mute">${esc(a.loc)}</span>` : ''}${a.url ? `<a href="${esc(a.url)}" target="_blank" rel="noopener">Lowongan ↗</a>` : ''}
-    ${needFU(a) ? `<button class="chip warn" style="border:0;cursor:pointer" data-a="fuDone" data-id="${a.id}">Follow up? Tandai sudah</button>` : ''}</div>
-    ${a.nt ? `<div class="small">${esc(a.nt)}</div>` : ''}</div>`;
+/* ---------- LAMARAN (mengikuti tampilan Bloom Board lama) ---------- */
+// Status sama persis dengan Bloom Board lama supaya data lama bisa langsung masuk.
+const STATUSES = ['Terkirim', 'Dilihat', 'Psikotes', 'Interview', 'Tes teknis', 'Offering', 'Diterima', 'Ditolak'];
+const SRC = ['LinkedIn Easy Apply', 'LinkedIn', 'Website Resmi', 'Job Fair', 'Email', 'Glints', 'Kalibrr', 'JobStreet', 'Dealls', 'KitaLulus', 'Karirhub', 'Rekrutmen BUMN', 'Instagram', 'Referral', 'Lainnya'];
+const PORTALS = [['LinkedIn Jobs', 'https://www.linkedin.com/jobs'], ['Glints', 'https://glints.com/id'], ['Kalibrr', 'https://www.kalibrr.com'], ['JobStreet', 'https://id.jobstreet.com'], ['Dealls', 'https://dealls.com'], ['KitaLulus', 'https://www.kitalulus.com'], ['Karirhub Kemnaker', 'https://karirhub.kemnaker.go.id'], ['TechInAsia Jobs', 'https://www.techinasia.com/jobs']];
+const GOOD = ['Psikotes', 'Interview', 'Tes teknis', 'Offering', 'Diterima'];
+const stChip = s => s === 'Ditolak' ? 'red' : GOOD.includes(s) ? 'ok' : s === 'Dilihat' ? 'lilac' : '';
+const needFU = a => a.st === 'Terkirim' && a.d && diffDays(a.d, today()) >= 7 && !a.fu;
+const allApps = () => live(S.apps).map(([id, a]) => Object.assign({ id }, a));
+const sentTotal = () => allApps().length;
+function apGoal() {
+  // target besar (misal 100 lamaran) dibagi sisa hari sampai tenggat
+  const tot = +S.settings.apTotal || 100, dl = S.settings.apDeadline || '', n = sentTotal(), t = today();
+  const left = dl ? diffDays(t, dl) + 1 : 0, rem = Math.max(0, tot - n);
+  const need = left > 0 ? Math.max(1, Math.ceil(rem / left)) : S.settings.apTarget;
+  return { tot, dl, n, left, rem, need, over: !!dl && left <= 0 && rem > 0, done: rem === 0 };
 }
+const dailyTarget = () => { const g = apGoal(); return g.over || g.done ? S.settings.apTarget : Math.max(S.settings.apTarget, Math.min(g.need, 8)); };
+R.lamaran = () => {
+  const all = allApps().sort((a, b) => (b.d || '').localeCompare(a.d || '') || (b.u || 0) - (a.u || 0));
+  const g = apGoal(), t = today(), td = sentOn(t), need = dailyTarget();
+  const counts = {}; all.forEach(a => counts[a.st] = (counts[a.st] || 0) + 1);
+  const responded = all.filter(a => !['Terkirim', 'Dilihat'].includes(a.st)).length, follow = all.filter(needFU);
+  const f = tab.ap || 'semua', q = (tab.apq || '').toLowerCase();
+  let list = f === 'follow' ? follow : f === 'semua' ? all : all.filter(a => a.st === f);
+  if (q) list = list.filter(a => (a.co + ' ' + a.role + ' ' + (a.loc || '') + ' ' + (a.nt || '')).toLowerCase().includes(q));
+  const days = [...Array(14)].map((_, i) => addDays(t, i - 13)), per = days.map(sentOn), mx = Math.max(need, ...per, 1);
+  const eyebrow = `Target ${g.tot}${g.dl ? ' sebelum ' + parseYmd(g.dl).toLocaleDateString('id-ID', { day: 'numeric', month: 'long' }) : ''}`;
+  const lead = g.done ? `Target ${g.tot} lamaran tercapai! Pasang target baru di Pengaturan, atau fokus ke follow-up dan persiapan interview.`
+    : g.over ? `Sudah <b>${g.n}</b> terkirim. Tenggat ${fmtShort(g.dl)} sudah lewat, tidak apa-apa. <button class="btn sm" data-a="newGoal">Pasang tenggat baru</button>`
+    : g.dl ? `Sudah <b>${g.n}</b> terkirim. Sisa <b>${g.rem}</b> dalam ${g.left} hari, jadi rata-rata <b>${g.need} per hari</b>.${g.need > 8 ? ' Itu terlalu berat, lebih baik geser tenggatnya supaya tetap konsisten.' : ''} Tambahkan lamaran begitu terkirim, jangan ditumpuk di malam hari.`
+    : `Sudah <b>${g.n}</b> terkirim. Target harianmu ${need} lamaran.`;
+  return `<section class="band"><span class="eyebrow">${esc(eyebrow)}</span><h1>Lamaran kerja</h1><p class="hand">${td >= need ? 'target hari ini tercapai!' : 'satu lamaran lagi, yuk!'}</p><p class="mute" style="max-width:70ch">${lead}</p>
+  <div class="board mt">
+    <div class="track"><span class="t-name">Terkirim</span><div class="t-big">${g.n}<small> / ${g.tot}</small></div><div class="rail"><i style="width:${Math.min(100, pct(g.n, g.tot))}%"></i></div></div>
+    <div class="track"><span class="t-name">Hari ini</span><div class="t-big">${td}<small> / ${need}</small></div><div class="rail gold"><i style="width:${Math.min(100, pct(td, need))}%"></i></div></div>
+    <div class="track"><span class="t-name">Ada respons</span><div class="t-big">${responded}<small> (${pct(responded, g.n)}%)</small></div><div class="t-foot">psikotes, interview, tes, offering, ditolak</div></div>
+    <button class="track" data-a="apf" data-v="follow"><span class="t-name">Perlu follow-up</span><div class="t-big">${follow.length}</div><div class="t-foot">terkirim lebih dari 7 hari tanpa kabar</div></button>
+  </div>
+  <div class="card mt2"><h2>Tambah lamaran</h2><form id="fApp" class="form mt">
+    <label class="f">Perusahaan<input type="text" name="co" required placeholder="PT …"></label>
+    <label class="f">Posisi<input type="text" name="role" required placeholder="Computer Vision Engineer"></label>
+    <label class="f">Lokasi<input type="text" name="loc" placeholder="Kota / Remote"></label>
+    <label class="f">Sumber<select name="src">${SRC.map(s => `<option ${s === (tab.lastSrc || SRC[0]) ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
+    <label class="f">Tanggal<input type="date" name="d" value="${t}"></label>
+    <label class="f">Link lowongan<input type="url" name="url" placeholder="https://…"></label>
+    <details class="full"><summary>Cek sebelum kirim (anti ceroboh)</summary><ul class="checks">${(B.applyCheck || []).map(c => `<li><label><input type="checkbox"> ${esc(c)}</label></li>`).join('')}</ul></details>
+    <div class="full"><button class="btn pri">Simpan lamaran</button></div></form></div>
+  <div class="grid2 mt2">
+    <div class="card binder"><div class="row between"><h2>14 hari terakhir</h2><span class="small mute">garis = target harian ${need}</span></div>
+      <div class="bars2 mt">${per.map((v, i) => `<div class="b ${days[i] === t ? 'today' : ''}" style="height:${v / mx * 100}%" title="${fmtShort(days[i])}: ${v}">${v ? `<span>${v}</span>` : ''}</div>`).join('')}<div class="target" style="bottom:${need / mx * 100}%"></div></div>
+      <div class="bars2x">${days.map(d => `<span>${parseYmd(d).getDate()}</span>`).join('')}</div>
+      <h2 class="mt2">Cara mengejar ${g.tot} dengan cerdas</h2>
+      <div class="tips mt">
+        <div class="li"><span class="chip red">Batch</span><div>Pisahkan <b>mencari</b> dan <b>mengirim</b>. Pagi: kumpulkan 10 lowongan ke daftar. Lalu kirim semuanya dalam satu blok tanpa buka media sosial.</div></div>
+        <div class="li"><span class="chip red">70/30</span><div>70% lamaran cepat (Easy Apply, CV standar). 30% lamaran yang sangat cocok: sesuaikan CV dan cover letter dengan analisis lowongan di samping.</div></div>
+        <div class="li"><span class="chip red">Kata kunci</span><div>Cari dengan variasi: computer vision, machine learning engineer, AI engineer, data scientist junior, automation engineer, R&amp;D engineer, product engineer, management trainee (MT) teknik.</div></div>
+        <div class="li"><span class="chip red">Follow-up</span><div>7 hari tanpa kabar: kirim pesan singkat ke recruiter di LinkedIn. Tekan "Follow-up" di tabel supaya tidak dobel.</div></div>
+        <div class="li"><span class="chip red">Template</span><div>Simpan 3 versi CV: CV/AI, automation/industri, dan product. Ganti satu baris ringkasan sesuai posisi.</div></div>
+      </div>
+      <div class="row small mt">${PORTALS.map(([n, u]) => `<a class="btn sm" href="${u}" target="_blank" rel="noopener">${n} ↗</a>`).join('')}</div></div>
+    <div class="card"><div class="row between"><h2>Cocokkan lowongan dengan CV-ku</h2><span class="chip">offline</span></div>
+      <p class="small mute">Tempel job description. Hasilnya: skor kecocokan dari skill yang diminta, keyword yang perlu muncul di CV, dan kalimat pembuka cover letter. Untuk analisis lebih dalam, salin prompt-nya ke Claude atau ChatGPT.</p>
+      <details ${S.settings.cv ? '' : 'open'}><summary>Ringkasan CV &amp; skill-ku</summary><textarea id="cvtext" placeholder="Pendidikan, pengalaman, proyek, skill">${esc(S.settings.cv || '')}</textarea><button class="btn sm mt" data-a="saveCv">Simpan ringkasan</button></details>
+      <div class="form mt"><label class="f">Perusahaan<input type="text" id="jdCo" value="${esc((tab.jd || {}).co || '')}"></label><label class="f">Posisi<input type="text" id="jdRole" value="${esc((tab.jd || {}).role || '')}"></label></div>
+      <textarea id="jdtext" class="mt" placeholder="Tempel job description di sini…" style="min-height:140px">${esc((tab.jd || {}).text || '')}</textarea>
+      <div class="row mt"><button class="btn pri" data-a="jd">Analisis lowongan</button><button class="btn ghost" data-a="jdPrompt">Salin prompt untuk AI</button></div>
+      ${jdView()}
+      <details class="mt"><summary>Template follow-up</summary><p class="small" id="fuT" style="background:var(--soft);padding:10px 12px;border-radius:10px">Selamat pagi Bapak/Ibu. Saya Vica Mawaddatus Syifa, lulusan Teknik Robotika dan Kecerdasan Buatan Universitas Airlangga. Pada [tanggal] saya melamar posisi [posisi] di [perusahaan]. Saya ingin menanyakan perkembangan proses seleksinya, dan saya tetap sangat tertarik untuk berkontribusi. Terima kasih atas waktunya.</p><button class="btn sm" data-a="copy" data-t="fuT">Salin template</button></details>
+    </div>
+  </div>
+  <div class="card mt2"><div class="row between"><h2>Daftar lamaran</h2><span class="small mute">${list.length} ditampilkan</span></div>
+    <div class="row mt"><select id="apFilter" aria-label="Filter status" style="max-width:260px"><option value="semua">Semua status</option><option value="follow" ${f === 'follow' ? 'selected' : ''}>Perlu follow-up (${follow.length})</option>${STATUSES.map(s => `<option ${f === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
+      <input type="search" id="apq" placeholder="Cari perusahaan / posisi" value="${esc(tab.apq || '')}" style="flex:1;min-width:180px"></div>
+    <div class="row small mt">${STATUSES.filter(s => counts[s]).map(s => `<span class="chip ${stChip(s)}">${s} ${counts[s]}</span>`).join('')}</div>
+    ${list.length ? `<div class="scroll mt tblw"><table><thead><tr><th>Tanggal</th><th>Perusahaan</th><th>Posisi</th><th>Sumber</th><th>Status</th><th></th></tr></thead><tbody>
+    ${list.map(a => `<tr><td class="small" style="white-space:nowrap">${a.d ? fmtShort(a.d) : '-'}</td><td>${a.url ? `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.co)}</a>` : esc(a.co)}${a.loc ? `<div class="small mute">${esc(a.loc)}</div>` : ''}</td><td>${esc(a.role)}${a.nt ? `<div class="small mute">${esc(a.nt)}</div>` : ''}</td><td class="small">${esc(a.src || '')}</td>
+      <td><select data-a="apSt" data-id="${a.id}" aria-label="Status">${STATUSES.map(s => `<option ${a.st === s ? 'selected' : ''}>${s}</option>`).join('')}</select>${a.st === 'Terkirim' && a.d && diffDays(a.d, t) >= 7 ? (a.fu ? ' <span class="chip ok">sudah follow-up</span>' : ` <button class="btn sm" data-a="fuDone" data-id="${a.id}">Follow-up</button>`) : ''}</td>
+      <td><button class="x2" data-a="editApp" data-id="${a.id}" aria-label="Ubah">✎</button></td></tr>`).join('')}</tbody></table></div>`
+      : `<p class="small mute mt">${all.length ? 'Tidak ada lamaran yang cocok dengan filter ini.' : 'Belum ada lamaran. Pindahkan dari Bloom Board lama lewat tombol di bawah.'}</p>`}
+    <div class="row mt"><label class="btn sm">Impor cadangan Bloom Board lama<input type="file" id="impFile" accept=".json,.csv,application/json,text/csv" hidden></label><button class="btn sm ghost" data-a="importApps">Tempel tabel / CSV</button><button class="btn sm ghost" data-a="exportApps">Ekspor CSV</button></div>
+  </div></section>`;
+};
+R.lamaran.after = () => {
+  const q = $('#apq'); if (q) q.oninput = () => { tab.apq = q.value; clearTimeout(q.h); q.h = setTimeout(() => { const p = q.selectionStart; render(); const n = $('#apq'); n.focus(); n.setSelectionRange(p, p); }, 300); };
+  const fl = $('#apFilter'); if (fl) fl.onchange = () => { tab.ap = fl.value; render(); };
+  const im = $('#impFile'); if (im) im.onchange = () => im.files[0] && im.files[0].text().then(t => importText(t));
+  const f = $('#fApp'); if (f) f.onsubmit = e => {
+    e.preventDefault(); const d = new FormData(f);
+    const o = { co: d.get('co').trim(), role: d.get('role').trim(), loc: d.get('loc').trim(), src: d.get('src'), d: d.get('d') || today(), url: d.get('url').trim(), st: 'Terkirim', hist: [[today(), 'Terkirim']] };
+    if (live(S.apps).some(([, a]) => a.co.toLowerCase() === o.co.toLowerCase() && a.role.toLowerCase() === o.role.toLowerCase()) && !confirm(`Kamu sudah pernah mencatat ${o.co} · ${o.role}. Tetap simpan?`)) return;
+    S.apps[uid()] = stamp(o); tab.lastSrc = o.src; save();
+    const n = sentOn(today()), need = dailyTarget(); toast(o.d !== today() ? 'Tersimpan' : n >= need ? `${n} lamaran hari ini. Target tercapai!` : `${n}/${need} hari ini. Satu langkah lebih dekat.`);
+    render(); const c = $('#fApp [name=co]'); if (c) c.focus();
+  };
+};
 function appModal(id) {
-  const a = id ? S.apps[id] : { co: '', role: '', src: 'LinkedIn', url: '', loc: '', d: today(), st: 'kirim', nt: '' };
-  modal(`<h2>${id ? 'Ubah lamaran' : 'Catat lamaran'}</h2><form id="fApp" class="form mt">
-  <label class="f">Perusahaan<input type="text" name="co" value="${esc(a.co)}" required autofocus></label>
+  const a = S.apps[id]; if (!a) return;
+  modal(`<h2>Ubah lamaran</h2><form id="fAppE" class="form mt">
+  <label class="f">Perusahaan<input type="text" name="co" value="${esc(a.co)}" required></label>
   <label class="f">Posisi<input type="text" name="role" value="${esc(a.role)}" required></label>
-  <label class="f">Sumber<select name="src">${SRC.map(s => `<option ${s === a.src ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
-  <label class="f">Tanggal kirim<input type="date" name="d" value="${esc(a.d || today())}"></label>
-  <label class="f">Status<select name="st">${AST.map(([k, n]) => `<option value="${k}" ${k === a.st ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-  <label class="f">Lokasi<input type="text" name="loc" value="${esc(a.loc || '')}" placeholder="Surabaya / Remote"></label>
-  <label class="f full">Link lowongan<input type="url" name="url" value="${esc(a.url || '')}" placeholder="https://"></label>
-  <label class="f full">Catatan<textarea name="nt" placeholder="Kontak HR, gaji, syarat, kesan…">${esc(a.nt || '')}</textarea></label>
-  ${id ? '' : `<div class="full card butter" style="box-shadow:none"><span class="eyebrow">Cek sebelum kirim</span><ul class="checks">${(B.applyCheck || []).map(t => `<li><label><input type="checkbox" class="ac"> ${esc(t)}</label></li>`).join('')}</ul></div>`}
-  <div class="full row"><button class="btn pri">Simpan</button>${id ? `<button type="button" class="btn ghost" data-a="delApp" data-id="${id}">Hapus</button>` : ''}</div></form>`);
-  $('#fApp').onsubmit = e => {
-    e.preventDefault(); const f = new FormData(e.target);
-    if (!id && f.get('st') !== 'simpan' && $$('.ac').some(c => !c.checked) && !confirm('Masih ada yang belum dicentang di "Cek sebelum kirim". Tetap simpan?')) return;
-    const k = id || uid(), old = S.apps[k] || {};
-    const o = Object.assign({}, old, { co: f.get('co').trim(), role: f.get('role').trim(), src: f.get('src'), d: f.get('d'), st: f.get('st'), loc: f.get('loc').trim(), url: f.get('url').trim(), nt: f.get('nt').trim() });
-    if (old.st !== o.st) o.hist = (old.hist || []).concat([[today(), o.st]]);
-    S.apps[k] = stamp(o); save(); closeModal();
-    const n = sentOn(today()); toast(!id && o.d === today() && o.st !== 'simpan' ? (n >= S.settings.apTarget ? `${n} lamaran hari ini. Target tercapai!` : `${n}/${S.settings.apTarget} hari ini. Satu langkah lebih dekat.`) : 'Tersimpan'); render();
+  <label class="f">Lokasi<input type="text" name="loc" value="${esc(a.loc || '')}"></label>
+  <label class="f">Sumber<select name="src">${[...new Set([a.src, ...SRC])].filter(Boolean).map(s => `<option ${s === a.src ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></label>
+  <label class="f">Tanggal<input type="date" name="d" value="${esc(a.d || '')}"></label>
+  <label class="f">Status<select name="st">${STATUSES.map(s => `<option ${s === a.st ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
+  <label class="f full">Link lowongan<input type="url" name="url" value="${esc(a.url || '')}"></label>
+  <label class="f full">Catatan<span class="h">Kontak HR, jadwal tes, gaji, kesan interview</span><textarea name="nt">${esc(a.nt || '')}</textarea></label>
+  ${(a.hist || []).length > 1 ? `<p class="small mute full">Riwayat: ${a.hist.map(([d, s]) => fmtShort(d) + ' ' + s).join(' → ')}</p>` : ''}
+  <div class="full row"><button class="btn pri">Simpan</button><button type="button" class="btn ghost" data-a="delApp" data-id="${id}">Hapus</button></div></form>`);
+  $('#fAppE').onsubmit = e => {
+    e.preventDefault(); const f = new FormData(e.target), o = Object.assign({}, a, Object.fromEntries(['co', 'role', 'loc', 'src', 'd', 'st', 'url', 'nt'].map(k => [k, String(f.get(k) || '').trim()])));
+    if (a.st !== o.st) o.hist = (a.hist || []).concat([[today(), o.st]]);
+    S.apps[id] = stamp(o); save(); closeModal(); toast('Tersimpan'); render();
   };
 }
-const normSt = s => { s = String(s || '').toLowerCase(); if (/offer|terima|diterima|accept/.test(s)) return 'offer'; if (/tolak|reject|gagal/.test(s)) return 'tolak'; if (/interview|wawancara/.test(s)) return 'interview'; if (/tes|test|psiko|assess/.test(s)) return 'tes'; if (/screen|review|dilihat|proses|viewed/.test(s)) return 'screen'; if (/ghost|kabar|no response/.test(s)) return 'ghost'; if (/simpan|draft|belum|wish/.test(s)) return 'simpan'; return 'kirim'; };
+/* analisis lowongan tanpa internet: cocokkan skill yang diminta dengan ringkasan CV */
+const KW = [['python'], ['c++', 'cpp'], ['java'], ['javascript', 'typescript'], ['sql', 'mysql', 'postgresql'], ['pytorch'], ['tensorflow', 'keras'], ['opencv'], ['yolo'], ['computer vision', 'image processing', 'visi komputer'], ['object detection', 'deteksi objek'], ['segmentation'], ['deep learning'], ['machine learning'], ['nlp', 'natural language'], ['llm', 'generative ai', 'genai'], ['data analysis', 'analisis data', 'data analytics'], ['pandas', 'numpy'], ['scikit-learn', 'sklearn'], ['fastapi'], ['flask', 'django'], ['react'], ['rest api', 'api'], ['docker'], ['kubernetes'], ['git', 'github'], ['linux'], ['aws', 'gcp', 'azure', 'cloud'], ['mlops', 'model deployment'], ['edge', 'jetson', 'raspberry pi'], ['ros'], ['plc'], ['scada', 'hmi'], ['arduino', 'esp32', 'esp8266', 'microcontroller', 'mikrokontroler'], ['iot', 'internet of things'], ['embedded'], ['sensor'], ['robot', 'robotic'], ['automation', 'otomasi'], ['control system', 'sistem kendali', 'pid'], ['matlab', 'simulink'], ['solidworks', 'autocad', 'inventor', 'cad'], ['lean', 'kaizen', 'six sigma'], ['quality control', 'quality assurance', 'qc', 'qa'], ['manufacturing', 'manufaktur', 'production', 'produksi'], ['power bi', 'tableau', 'looker'], ['excel'], ['english', 'bahasa inggris', 'toefl', 'ielts'], ['communication', 'komunikasi'], ['teamwork', 'kerja sama tim'], ['problem solving'], ['project management', 'manajemen proyek'], ['leadership', 'kepemimpinan'], ['presentation', 'presentasi']];
+const hasKw = (txt, al) => al.some(k => new RegExp('(^|[^a-z0-9+])' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^a-z0-9+])').test(txt));
+function analyzeJD() {
+  const jd = ($('#jdtext').value || '').toLowerCase(), cv = (S.settings.cv || '').toLowerCase();
+  tab.jd = { text: $('#jdtext').value, co: $('#jdCo').value.trim(), role: $('#jdRole').value.trim() };
+  if (jd.length < 40) { tab.jd.res = { err: 'Tempel job description yang lebih lengkap dulu.' }; return render(); }
+  if (cv.length < 20) { tab.jd.res = { err: 'Isi ringkasan CV & skill-ku dulu (sekali saja).' }; return render(); }
+  const asked = KW.filter(al => hasKw(jd, al)), matched = asked.filter(al => hasKw(cv, al)), gaps = asked.filter(al => !hasKw(cv, al));
+  const fit = asked.length ? Math.round(matched.length / asked.length * 100) : 0;
+  const yrs = (jd.match(/(\d+)\s*\+?\s*(tahun|years?)/) || [])[1];
+  const role = tab.jd.role || 'this role', co = tab.jd.co || 'your company', top = matched.slice(0, 3).map(a => a[0]);
+  tab.jd.res = {
+    fit, asked: asked.length, matched: matched.map(a => a[0]), gaps: gaps.map(a => a[0]), yrs,
+    verdict: !asked.length ? 'Skill teknis di lowongan ini tidak terbaca. Baca manual.' : fit >= 70 ? 'Sangat cocok: masuk kelompok 30% (sesuaikan CV).' : fit >= 45 ? 'Cukup cocok: kirim, tonjolkan skill yang sama.' : 'Kurang cocok: pakai lamaran cepat atau lewati.',
+    en: `I am excited to apply for the ${role} position at ${co}. As a Robotics and Artificial Intelligence Engineering graduate from Universitas Airlangga${top.length ? ' with hands-on experience in ' + top.join(', ') : ''}, I have built computer vision inspection systems, including my thesis on automated barcode inspection with RT-DETRv2 and defect inspection work at PT Yamaha Musical Products Indonesia.`,
+    id: `Dengan antusias saya melamar posisi ${tab.jd.role || '[posisi]'} di ${tab.jd.co || '[perusahaan]'}. Sebagai lulusan Teknik Robotika dan Kecerdasan Buatan Universitas Airlangga${top.length ? ' yang terbiasa dengan ' + top.join(', ') : ''}, saya telah membangun sistem inspeksi berbasis computer vision, termasuk skripsi inspeksi barcode otomatis dengan RT-DETRv2 dan inspeksi cacat produk di PT Yamaha Musical Products Indonesia.`
+  };
+  render();
+}
+function jdView() {
+  const j = (tab.jd || {}).res; if (!j) return '';
+  if (j.err) return `<p class="tip warn mt">${esc(j.err)}</p>`;
+  return `<div class="stack mt"><div class="row"><span class="chip ${j.fit >= 70 ? 'ok' : j.fit >= 45 ? 'warn' : 'red'}" style="font-size:15px">Kecocokan ${j.fit}%</span><b>${esc(j.verdict)}</b></div>
+  ${j.yrs ? `<p class="small">Lowongan menyebut pengalaman <b>${esc(j.yrs)} tahun</b>. Untuk fresh graduate, tetap kirim kalau skill-nya cocok: banyak syarat tahun itu fleksibel.</p>` : ''}
+  <div><span class="eyebrow">Sudah cocok (${j.matched.length}/${j.asked})</span><p class="small">${j.matched.map(esc).join(' · ') || '—'}</p></div>
+  <div><span class="eyebrow">Celah</span><p class="small">${j.gaps.map(esc).join(' · ') || 'Tidak ada'}</p></div>
+  <div><span class="eyebrow">Keyword untuk CV</span><div class="row">${j.matched.concat(j.gaps.slice(0, 3)).map(k => `<span class="chip">${esc(k)}</span>`).join('')}</div><p class="small mute">Tulis keyword yang memang kamu kuasai persis seperti di lowongan, supaya lolos filter ATS. Jangan menulis yang belum kamu bisa.</p></div>
+  <div><span class="eyebrow">Pembuka cover letter (EN)</span><p class="small" id="jdEn">${esc(j.en)}</p><button class="btn sm" data-a="copy" data-t="jdEn">Salin</button></div>
+  <div><span class="eyebrow">Pembuka (ID)</span><p class="small" id="jdId">${esc(j.id)}</p><button class="btn sm" data-a="copy" data-t="jdId">Salin</button></div>
+  ${tab.jd.co && tab.jd.role ? `<div><button class="btn" data-a="jdAdd">+ Masukkan ke daftar lamaran (${esc(tab.jd.co)} · ${esc(tab.jd.role)})</button></div>` : ''}</div>`;
+}
+function jdPrompt() {
+  const jd = $('#jdtext').value.trim(); if (!jd) return toast('Tempel job description dulu');
+  const p = `Kamu adalah career coach untuk fresh graduate Indonesia. Bandingkan CV dan lowongan berikut.\n\nCV:\n${S.settings.cv || '(belum diisi)'}\n\nLowongan${$('#jdCo').value ? ' di ' + $('#jdCo').value : ''}${$('#jdRole').value ? ' untuk posisi ' + $('#jdRole').value : ''}:\n${jd}\n\nBerikan: (1) skor kecocokan 0-100 dan alasannya, (2) 5 keyword yang harus muncul di CV (hanya yang benar-benar aku kuasai), (3) 3 bullet CV yang ditulis ulang sesuai lowongan, (4) paragraf pembuka cover letter dalam bahasa Inggris, (5) 3 pertanyaan interview yang kemungkinan muncul beserta poin jawabannya.`;
+  (navigator.clipboard ? navigator.clipboard.writeText(p) : Promise.reject()).then(() => toast('Prompt disalin. Tempel di Claude atau ChatGPT.'), () => { modal(`<h2>Salin prompt</h2><textarea style="min-height:300px">${esc(p)}</textarea>`); });
+}
+// Impor: file cadangan Bloom Board lama (bloom-board-cadangan-*.json), JSON lain, CSV, atau tabel yang ditempel
+const normSt = s => { s = String(s || '').trim(); const hit = STATUSES.find(x => x.toLowerCase() === s.toLowerCase()); if (hit) return hit; s = s.toLowerCase(); if (/diterima|accept|hired/.test(s)) return 'Diterima'; if (/offer/.test(s)) return 'Offering'; if (/tolak|reject|gagal/.test(s)) return 'Ditolak'; if (/interview|wawancara/.test(s)) return 'Interview'; if (/psiko/.test(s)) return 'Psikotes'; if (/tes|test|assess/.test(s)) return 'Tes teknis'; if (/lihat|view|screen|review|proses/.test(s)) return 'Dilihat'; return 'Terkirim'; };
 function parseCSV(t) { const rows = []; let r = [], c = '', q = false; for (let i = 0; i < t.length; i++) { const ch = t[i]; if (q) { if (ch === '"' && t[i + 1] === '"') { c += '"'; i++; } else if (ch === '"') q = false; else c += ch; } else if (ch === '"') q = true; else if (ch === ',' || ch === ';' || ch === '\t') { r.push(c); c = ''; } else if (ch === '\n') { r.push(c); rows.push(r); r = []; c = ''; } else if (ch !== '\r') c += ch; } if (c || r.length) { r.push(c); rows.push(r); } return rows.filter(x => x.some(Boolean)); }
 const toYmd = s => { s = String(s || '').trim(); if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10); const m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/); if (m) return `${m[3].length === 2 ? '20' + m[3] : m[3]}-${pad(m[2])}-${pad(m[1])}`; const d = new Date(s); return isNaN(d) ? '' : ymd(d); };
 function importAppsModal() {
-  modal(`<h2>Impor lamaran</h2><p class="small">Dari Bloom Board lama: buka situsnya, gunakan fitur ekspor/backup kalau ada, lalu tempel isinya di sini. Bisa juga salin tabel dari Excel/Google Sheets (dengan baris judul), atau CSV. Kolom yang dikenali: perusahaan/company, posisi/role, tanggal/date, status, sumber/source, link/url, catatan/notes, lokasi/location.</p>
-  <textarea id="impT" style="min-height:200px" placeholder="Tempel JSON, CSV, atau tabel di sini" autofocus></textarea><div class="row mt"><button class="btn pri" data-a="doImport">Impor</button></div>`);
+  modal(`<h2>Pindahkan lamaran</h2>
+  <p class="small"><b>Cara paling mudah:</b> buka Bloom Board lama (iwillbloom.netlify.app) di HP yang sama → menu cadangan → <b>Unduh cadangan</b>. Lalu di sini tekan "Pilih file cadangan" dan pilih file <code>bloom-board-cadangan-….json</code>. Semua lamaran, status, dan follow-up ikut pindah.</p>
+  <label class="btn pri">Pilih file cadangan<input type="file" id="impFile2" accept=".json,.csv,application/json,text/csv" hidden></label>
+  <p class="small mt">Atau tempel tabel dari Excel/Google Sheets (dengan baris judul), CSV, atau JSON:</p>
+  <textarea id="impT" style="min-height:160px" placeholder="Tempel di sini"></textarea><div class="row mt"><button class="btn" data-a="doImport">Impor teks</button></div>`);
+  $('#impFile2').onchange = e => e.target.files[0] && e.target.files[0].text().then(t => importText(t));
 }
-function doImport() {
-  const t = $('#impT').value.trim(); if (!t) return;
-  let rows = [];
-  try { const j = JSON.parse(t); const arr = Array.isArray(j) ? j : Object.values(j).find(Array.isArray) || Object.values(j.apps || j.applications || j.lamaran || j); rows = arr.filter(x => x && typeof x === 'object'); }
-  catch (e) { const c = parseCSV(t); const hd = c.shift().map(h => h.toLowerCase().trim()); rows = c.map(r => Object.fromEntries(hd.map((h, i) => [h, r[i]]))); }
-  const pick = (o, ks) => { for (const k of Object.keys(o)) if (ks.some(x => k.toLowerCase().includes(x))) return String(o[k] ?? '').trim(); return ''; };
-  let n = 0;
+function importText(t) {
+  t = String(t || '').trim(); if (!t) return;
+  let rows = [], oldCourses = null;
+  try {
+    const j = JSON.parse(t);
+    if (j && j.app === 'bloom-board' && j.apps) { rows = Object.entries(j.apps).map(([id, a]) => Object.assign({ _id: id }, a)); oldCourses = j.meta && j.meta.courses; }
+    else { const arr = Array.isArray(j) ? j : (j.apps && typeof j.apps === 'object' ? Object.values(j.apps) : Object.values(j).find(Array.isArray) || []); rows = arr.filter(x => x && typeof x === 'object'); }
+  } catch (e) { const c = parseCSV(t); const hd = (c.shift() || []).map(h => h.toLowerCase().trim()); rows = c.map(r => Object.fromEntries(hd.map((h, i) => [h, r[i]]))); }
+  const pick = (o, ks) => { for (const k of ks) if (o[k] != null && o[k] !== '') return String(o[k]).trim(); for (const k of Object.keys(o)) if (k.length > 2 && ks.some(x => x.length > 2 && k.toLowerCase().includes(x))) return String(o[k] ?? '').trim(); return ''; };
+  let n = 0, dup = 0;
   rows.forEach(o => {
-    const co = pick(o, ['perusahaan', 'company', 'instansi', 'nama pt', 'employer']), role = pick(o, ['posisi', 'position', 'role', 'jabatan', 'title']);
+    // kolom Bloom Board lama: c perusahaan, p posisi, l lokasi, s sumber, d tanggal, u link, st status, fu follow-up
+    const co = pick(o, ['c', 'perusahaan', 'company', 'instansi', 'employer']), role = pick(o, ['p', 'posisi', 'position', 'role', 'jabatan', 'title']);
     if (!co && !role) return;
-    if (live(S.apps).some(([, a]) => a.co === co && a.role === role)) return;
-    S.apps[uid()] = stamp({ co: co || '?', role: role || '?', d: toYmd(pick(o, ['tanggal', 'date', 'tgl', 'applied'])) || today(), st: normSt(pick(o, ['status', 'tahap', 'stage'])), src: pick(o, ['sumber', 'source', 'platform', 'via']) || 'Lainnya', url: pick(o, ['link', 'url']), loc: pick(o, ['lokasi', 'location', 'kota']), nt: pick(o, ['catatan', 'note', 'keterangan']) });
-    n++;
+    if (live(S.apps).some(([, a]) => a.co === co && a.role === role && (a.d || '') === (toYmd(pick(o, ['d', 'tanggal', 'date'])) || a.d))) { dup++; return; }
+    const a = { co: co || '?', role: role || '?', d: toYmd(pick(o, ['d', 'tanggal', 'date', 'tgl', 'applied'])) || today(), st: normSt(pick(o, ['st', 'status', 'tahap', 'stage'])), src: pick(o, ['s', 'sumber', 'source', 'platform', 'via']) || 'Lainnya', url: pick(o, ['u', 'link', 'url']), loc: pick(o, ['l', 'lokasi', 'location', 'kota']), nt: pick(o, ['n', 'note', 'notes', 'catatan', 'keterangan']) };
+    if (o.fu) a.fu = typeof o.fu === 'string' && /^\d{4}/.test(o.fu) ? o.fu : today();
+    S.apps[o._id && !S.apps[o._id] ? 'old-' + o._id : uid()] = stamp(a); n++;
   });
-  save(); closeModal(); toast(n ? `${n} lamaran diimpor` : 'Tidak ada baris yang bisa dibaca. Periksa judul kolom.'); render();
+  if (oldCourses && oldCourses.length && !S.settings.course) { const c = oldCourses.find(x => x.status !== 'selesai') || oldCourses[0]; S.settings.course = `${c.n}${c.p ? ' (' + c.p + ')' : ''}`; S.settings.coursePct = +c.pr || 0; stamp(S.settings); }
+  save(); closeModal(); toast(n ? `${n} lamaran dipindahkan${dup ? `, ${dup} sudah ada` : ''}` : dup ? 'Semua lamaran sudah ada' : 'Tidak ada baris yang bisa dibaca. Periksa judul kolom.'); render();
 }
-function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); }
+function doImport() { importText($('#impT').value); }
+function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
 function exportApps() {
   const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const rows = [['Tanggal', 'Perusahaan', 'Posisi', 'Status', 'Sumber', 'Lokasi', 'Link', 'Catatan'].map(q).join(',')].concat(live(S.apps).map(([, a]) => [a.d, a.co, a.role, (ASTN[a.st] || [])[1], a.src, a.loc, a.url, a.nt].map(q).join(',')));
+  const rows = [['Tanggal', 'Perusahaan', 'Posisi', 'Status', 'Sumber', 'Lokasi', 'Link', 'Catatan'].map(q).join(',')].concat(allApps().sort((a, b) => (a.d || '').localeCompare(b.d || '')).map(a => [a.d, a.co, a.role, a.st, a.src, a.loc, a.url, a.nt].map(q).join(',')));
   download('lamaran-' + today() + '.csv', '﻿' + rows.join('\n'), 'text/csv');
 }
 
@@ -516,19 +621,30 @@ function exportApps() {
 const OCAT = { kerja: 'Lowongan kerja', bumn: 'BUMN', cpns: 'CPNS & instansi', mt: 'Management Trainee / ODP', beasiswa: 'Beasiswa & S2', magang: 'Magang & pelatihan', lomba: 'Lomba & komunitas', lain: 'Lainnya' };
 const OST = [['minat', 'Tertarik'], ['siapkan', 'Menyiapkan berkas'], ['daftar', 'Sudah daftar'], ['hasil', 'Selesai / ada hasil'], ['lewat', 'Terlewat'], ['arsip', 'Tidak jadi']];
 let radar = { items: [], updated: '' };
-fetch('data/radar.json?' + Date.now()).then(r => r.ok ? r.json() : null).then(j => { if (j && Array.isArray(j.items)) { radar = j; if ((location.hash || '').startsWith('#peluang')) render(); } }).catch(() => { });
+fetch('data/radar.json?' + Date.now()).then(r => r.ok ? r.json() : null).then(j => { if (j && Array.isArray(j.items)) { radar = j; if (!modalOpen()) render(); } }).catch(() => { });
+// "baru" = ditemukan setelah terakhir kali halaman Radar dibuka
+let radarSeenBefore = null;
+const isNew = x => !!x.found && (S.settings.radarSeen ? x.found > (radarSeenBefore ?? S.settings.radarSeen) : diffDays(x.found, today()) <= 3);
+const radarNew = () => radarItems().filter(x => (!x.deadline || x.deadline >= today()) && isNew(x)).length;
 const radarItems = () => { const seen = new Set(); return [...(radar.items || []), ...(B.radarSeed || [])].filter(x => { const k = (x.url || '') + '|' + x.title; if (seen.has(k)) return false; seen.add(k); return true; }); };
 const savedOpp = x => live(S.opps).find(([, o]) => o.title === x.title && (o.url || '') === (x.url || ''));
 function todaysSources() { const s = (B.sources || []).filter(x => x.cat !== 'kerja'); if (!s.length) return []; const k = diffDays('2026-01-01', today()); return [0, 1, 2].map(i => s[(k * 3 + i) % s.length]); }
 R.peluang = () => {
   const tb = tab.op || 'radar', t = today();
+  if (tb === 'radar' && radarSeenBefore === null) radarSeenBefore = S.settings.radarSeen || '';
   const tabs = [['radar', 'Radar'], ['daftar', 'Daftarku'], ['sumber', 'Sumber resmi'], ['cari', 'Cari cepat'], ['cuan', 'Peluang cuan']];
   let body = '';
   if (tb === 'radar') {
-    const xs = radarItems().sort((a, b) => (a.deadline || '9999').localeCompare(b.deadline || '9999'));
-    body = `<p class="small mute">${radar.updated ? 'Radar terakhir diperbarui ' + esc(radar.updated) + '. ' : ''}Daftar ini diperbarui otomatis oleh asisten riset dari sumber resmi. Tetap cek ulang di situs resminya sebelum mendaftar, dan jangan pernah membayar untuk ikut seleksi.</p>
-    <div class="list mt">${xs.map(x => { const sv = savedOpp(x), n = x.deadline ? diffDays(t, x.deadline) : null; return `<div class="item"><div class="h"><div><b>${esc(x.title)}</b> <span class="mute">· ${esc(x.org || '')}</span></div><div class="row"><span class="chip">${esc(OCAT[x.cat] || x.cat || '')}</span>${n != null ? `<span class="chip ${n < 0 ? '' : n <= 14 ? 'red' : 'sky'}">${n < 0 ? 'sudah lewat' : 'tenggat ' + fmtShort(x.deadline) + ' · ' + n + ' hari'}</span>` : ''}${x.found && diffDays(x.found, t) <= 3 ? '<span class="chip ok">baru</span>' : ''}</div></div>
-      <div class="small">${esc(x.note || '')}</div><div class="row small">${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">Buka sumber resmi ↗</a>` : ''}${sv ? '<span class="chip ok">Tersimpan di Daftarku</span>' : `<button class="btn sm" data-a="saveOpp" data-k="${esc(x.title)}">Simpan ke Daftarku</button>`}</div></div>`; }).join('') || '<div class="card"><p>Radar belum terisi.</p></div>'}</div>`;
+    const all = radarItems(), act = all.filter(x => !x.deadline || x.deadline >= t), gone = all.filter(x => x.deadline && x.deadline < t);
+    const cats = [...new Set(act.map(x => x.cat))], fc = tab.rc || 'semua';
+    const xs = act.filter(x => fc === 'semua' || x.cat === fc).sort((a, b) => (isNew(b) - isNew(a)) || (a.deadline || '9999').localeCompare(b.deadline || '9999'));
+    const card = x => { const sv = savedOpp(x), n = x.deadline ? diffDays(t, x.deadline) : null; return `<div class="item"><div class="h"><div><b>${esc(x.title)}</b> <span class="mute">· ${esc(x.org || '')}</span></div><div class="row">${isNew(x) ? '<span class="chip ok">baru</span>' : ''}<span class="chip">${esc(OCAT[x.cat] || x.cat || '')}</span>${n != null ? `<span class="chip ${n < 0 ? '' : n <= 14 ? 'red' : 'sky'}">${n < 0 ? 'lewat ' + fmtShort(x.deadline) : 'tenggat ' + fmtShort(x.deadline) + ' · ' + (n === 0 ? 'hari ini' : n + ' hari')}</span>` : '<span class="chip">tanggal belum diumumkan</span>'}</div></div>
+      <div class="small">${esc(x.note || '')}</div><div class="row small">${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">Buka sumber resmi ↗</a>` : ''}${x.found ? `<span class="mute">ditemukan ${fmtShort(x.found)}</span>` : ''}${sv ? '<span class="chip ok">Tersimpan di Daftarku</span>' : `<button class="btn sm" data-a="saveOpp" data-k="${esc(x.title)}">Simpan ke Daftarku</button>`}</div></div>`; };
+    body = `<div class="card sky"><div class="row between"><div><b>${act.length} peluang aktif</b>${radarSeenBefore !== null && all.some(isNew) ? ` · <b>${all.filter(isNew).length} baru</b> sejak terakhir kamu buka` : ''}</div><span class="small">${radar.updated ? 'Diperbarui ' + esc(radar.updated) : 'Belum ada pembaruan otomatis'}</span></div>
+      <p class="small" style="margin-bottom:0">Asisten riset memeriksa sumber resmi setiap pagi: menambah lowongan, beasiswa, BUMN, dan CPNS baru, serta memperbarui tenggat. Yang tenggatnya lewat otomatis turun ke bawah. Tetap cek ulang di situs resminya, dan jangan pernah membayar untuk ikut seleksi.</p></div>
+    <div class="tabs">${[['semua', 'Semua'], ...cats.map(c => [c, OCAT[c] || c])].map(([k, n]) => `<button class="${fc === k ? 'on' : ''}" data-a="rcTab" data-v="${esc(k)}">${esc(n)}</button>`).join('')}</div>
+    <div class="list mt">${xs.map(card).join('') || '<div class="card"><p>Belum ada peluang aktif di kategori ini.</p></div>'}</div>
+    ${gone.length ? `<details class="mt"><summary>Sudah lewat tenggat (${gone.length})</summary><div class="list mt">${gone.map(card).join('')}</div></details>` : ''}`;
   } else if (tb === 'daftar') {
     const xs = live(S.opps).map(([id, o]) => Object.assign({ id }, o)).sort((a, b) => (a.deadline || '9999').localeCompare(b.deadline || '9999'));
     body = `<div class="row"><button class="btn pri" data-a="oppModal">+ Tambah peluang sendiri</button></div><div class="list mt">${xs.map(o => { const n = o.deadline ? diffDays(t, o.deadline) : null; return `<div class="item"><div class="h"><div><b>${esc(o.title)}</b> <span class="mute">· ${esc(o.org || '')}</span></div><div class="row"><select data-a="opSt" data-id="${o.id}">${OST.map(([k, v]) => `<option value="${k}" ${k === o.st ? 'selected' : ''}>${v}</option>`).join('')}</select><button class="btn sm ghost" data-a="oppModal" data-id="${o.id}">Ubah</button></div></div>
@@ -550,6 +666,11 @@ R.peluang = () => {
   }
   return `<section class="band"><span class="eyebrow">Peluang</span><h1>Pintu-pintu yang bisa kamu ketuk.</h1>
   <div class="tabs">${tabs.map(([k, n]) => `<button class="${tb === k ? 'on' : ''}" data-a="opTab" data-v="${k}">${n}</button>`).join('')}</div><div class="mt">${body}</div></section>`;
+};
+R.peluang.after = () => {
+  if ((tab.op || 'radar') !== 'radar') return;
+  const mx = radarItems().reduce((m, x) => x.found && x.found > m ? x.found : m, '');
+  if (mx && mx !== S.settings.radarSeen) { S.settings.radarSeen = mx; stamp(S.settings); save(); }
 };
 function oppModal(id, pre) {
   const o = id ? S.opps[id] : Object.assign({ title: '', org: '', cat: 'beasiswa', url: '', deadline: '', note: '', st: 'minat' }, pre || {});
@@ -768,7 +889,9 @@ R.pengaturan = () => {
       <label class="f">Target bangun<input type="time" name="wake" value="${esc(s.wake)}"></label>
       <label class="f">Target tidur<input type="time" name="sleep" value="${esc(s.sleep)}"></label>
       <label class="f">Mulai program<span class="h">Menentukan level olahraga</span><input type="date" name="start" value="${esc(s.start)}"></label>
-      <label class="f">Target lamaran per hari<input type="number" name="apTarget" min="1" value="${s.apTarget}"></label>
+      <label class="f">Target lamaran per hari (minimal)<input type="number" name="apTarget" min="1" value="${s.apTarget}"></label>
+      <label class="f">Target total lamaran<input type="number" name="apTotal" min="1" value="${s.apTotal || 100}"></label>
+      <label class="f">Tenggat target total<input type="date" name="apDeadline" value="${esc(s.apDeadline || '')}"></label>
       <label class="f">Tinggi badan (cm)<input type="number" name="height" value="${s.height || ''}"></label>
       <label class="f">Target berat (kg)<input type="number" step="0.1" name="goalKg" value="${s.goalKg || ''}"></label>
       <label class="f full">Course yang sedang diikuti<input type="text" name="course" value="${esc(s.course)}" placeholder="misal: Google Data Analytics (Coursera)"></label>
@@ -780,12 +903,12 @@ R.pengaturan = () => {
   </div><div class="stack">
     ${syncCard()}
     <div class="card"><h2>Cadangan</h2><p class="small">Unduh semua data sebagai file, atau pulihkan dari file cadangan.</p><div class="row mt"><button class="btn" data-a="backup">Unduh cadangan</button><label class="btn ghost">Pulihkan<input type="file" id="restore" accept=".json" hidden></label></div></div>
-    <div class="card"><h2>Pindahkan lamaran dari Bloom Board lama</h2><p class="small">Bloom Board lama menyimpan data di browser tempat kamu membukanya. Buka situs lama itu di browser yang sama, ekspor/salin tabel lamarannya, lalu tempel di sini.</p><button class="btn mt" data-a="importApps">Impor lamaran</button></div>
+    <div class="card"><h2>Pindahkan lamaran dari Bloom Board lama</h2><p class="small">Bloom Board lama menyimpan data di browser tempat kamu membukanya. Di Bloom Board lama, unduh cadangan, lalu pilih file itu di sini.</p><button class="btn mt" data-a="importApps">Impor lamaran</button></div>
     <div class="card"><h2>Pasang di HP</h2><p class="small">Buka aplikasi ini di Chrome HP → menu ⋮ → <b>Tambahkan ke layar utama</b>. Aplikasi bisa dibuka tanpa internet.</p></div>
   </div></div></section>`;
 };
 R.pengaturan.after = () => {
-  const f = $('#fSet'); if (f) f.onsubmit = e => { e.preventDefault(); const d = new FormData(f); for (const [k, v] of d) S.settings[k] = ['apTarget', 'height', 'goalKg', 'coursePct'].includes(k) ? +v || 0 : String(v).trim(); stamp(S.settings); save(); toast('Pengaturan tersimpan'); render(); };
+  const f = $('#fSet'); if (f) f.onsubmit = e => { e.preventDefault(); const d = new FormData(f); for (const [k, v] of d) S.settings[k] = ['apTarget', 'apTotal', 'height', 'goalKg', 'coursePct'].includes(k) ? +v || 0 : String(v).trim(); stamp(S.settings); save(); toast('Pengaturan tersimpan'); render(); };
   const r = $('#restore'); if (r) r.onchange = () => { const fl = r.files[0]; if (!fl) return; fl.text().then(t => { try { const j = JSON.parse(t); if (!j.settings) throw 0; S = mergeState(S, j); save(); toast('Data dipulihkan'); render(); } catch (e) { toast('File cadangan tidak terbaca'); } }); };
   bindSyncCard();
 };
@@ -820,14 +943,19 @@ const A = {
   delH: el => { if (!confirm('Hapus kebiasaan ini?')) return; S.habits[el.dataset.id] = stamp({ del: true }); save(); closeModal(); render(); },
   resetH: el => { S.habits[el.dataset.id] = stamp({}); save(); closeModal(); render(); },
   ics: () => icsExport(),
-  addApp: () => appModal(),
+  addApp: () => { closeModal(); if (location.hash !== '#lamaran') location.hash = '#lamaran'; setTimeout(() => { const c = $('#fApp [name=co]'); if (c) { c.scrollIntoView({ block: 'center' }); c.focus(); } }, 80); },
+  newGoal: () => { location.hash = '#pengaturan'; setTimeout(() => { const c = $('#fSet [name=apDeadline]'); if (c) { c.scrollIntoView({ block: 'center' }); c.focus(); } }, 80); },
+  saveCv: () => { setS('cv', $('#cvtext').value.trim()); save(); toast('Ringkasan CV tersimpan'); },
+  jd: () => analyzeJD(), jdPrompt: () => jdPrompt(),
+  jdAdd: () => { S.apps[uid()] = stamp({ co: tab.jd.co, role: tab.jd.role, d: today(), st: 'Terkirim', src: tab.lastSrc || SRC[0], loc: '', url: '', hist: [[today(), 'Terkirim']] }); save(); toast('Masuk ke daftar lamaran'); render(); },
   editApp: el => appModal(el.dataset.id),
   delApp: el => { if (!confirm('Hapus lamaran ini?')) return; S.apps[el.dataset.id] = stamp({ del: true }); save(); closeModal(); render(); },
-  apf: el => { tab.ap = el.dataset.v; render(); },
-  fuDone: el => { const a = S.apps[el.dataset.id]; a.fu = today(); stamp(a); save(); toast('Follow up dicatat'); render(); },
+  apf: el => { tab.ap = el.dataset.v; if (location.hash !== '#lamaran') location.hash = '#lamaran'; else render(); setTimeout(() => { const t = $('.tblw') || $('#apFilter'); if (t) t.scrollIntoView({ block: 'start' }); }, 80); },
+  fuDone: el => { const a = S.apps[el.dataset.id]; a.fu = today(); stamp(a); save(); toast('Follow-up dicatat'); render(); },
   copy: el => { const t = $('#' + el.dataset.t).textContent; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Tersalin'), () => toast('Salin manual saja')); },
   exportApps: () => exportApps(), importApps: () => importAppsModal(), doImport: () => doImport(),
   opTab: el => { tab.op = el.dataset.v; render(); },
+  rcTab: el => { tab.rc = el.dataset.v; render(); },
   cuanTab: () => { tab.op = 'cuan'; },
   saveOpp: el => { const x = radarItems().find(r => r.title === el.dataset.k); if (!x) return; S.opps[uid()] = stamp({ title: x.title, org: x.org || '', cat: x.cat || 'lain', url: x.url || '', deadline: x.deadline || '', note: x.note || '', st: 'minat' }); save(); toast('Tersimpan. Tenggatnya muncul di Hari ini.'); render(); },
   oppModal: el => oppModal(el.dataset.id),
@@ -856,7 +984,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => {
   const el = e.target, a = el.dataset.a;
-  if (a === 'apSt') { const o = S.apps[el.dataset.id]; if (o.st !== el.value) o.hist = (o.hist || []).concat([[today(), el.value]]); o.st = el.value; stamp(o); save(); toast(el.value === 'interview' ? 'Interview! Siapkan cerita proyek skripsimu.' : el.value === 'tolak' ? 'Belum jodoh. Satu pintu tertutup, lanjut ketuk pintu lain.' : 'Status diperbarui'); render(); }
+  if (a === 'apSt') { const o = S.apps[el.dataset.id]; if (o.st !== el.value) o.hist = (o.hist || []).concat([[today(), el.value]]); o.st = el.value; stamp(o); save(); toast(el.value === 'Interview' ? 'Interview! Siapkan cerita proyek skripsimu.' : el.value === 'Offering' || el.value === 'Diterima' ? 'Selamat! Kerja kerasmu berbuah.' : el.value === 'Ditolak' ? 'Belum jodoh. Satu pintu tertutup, lanjut ketuk pintu lain.' : 'Status diperbarui'); render(); }
   if (a === 'opSt') { const o = S.opps[el.dataset.id]; o.st = el.value; stamp(o); save(); render(); }
   if (a === 'rdSt') { S.reads[el.dataset.k] = stamp({ st: el.value }); save(); render(); }
 });

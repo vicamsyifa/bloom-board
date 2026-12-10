@@ -191,3 +191,34 @@ details[open] summary{margin-bottom:6px}
   table{font-size:13px}th,td{padding:6px 4px}.mood button{min-height:56px;font-size:11px}
   .sheet{padding:20px 16px}
 }
+/* lamaran: kartu target ala Bloom Board lama */
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}
+.track{background:var(--pink);border:1.5px solid transparent;border-radius:22px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;text-align:left;font:inherit;color:inherit}
+.track:nth-child(4n+2){background:#fcefb6}
+.track:nth-child(4n+3){background:var(--ok2)}
+.track:nth-child(4n){background:repeating-linear-gradient(90deg,var(--pink2) 0 14px,#fff 14px 28px);border-color:var(--line)}
+button.track{cursor:pointer}button.track:hover{transform:rotate(-1deg) translateY(-2px)}
+.t-name{font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+.t-big{font-family:var(--serif);font-size:clamp(40px,7vw,56px);line-height:1}
+.t-big small{font-family:"Lexend",sans-serif;font-size:16px;font-weight:600;color:var(--mute)}
+.t-foot{font-size:13px;opacity:.9}
+.rail{position:relative;height:10px;border-radius:99px;background:rgba(255,255,255,.85);overflow:hidden;border:1px solid rgba(122,35,64,.12)}
+.rail>i{position:absolute;inset:0 auto 0 0;background:var(--brick);border-radius:99px}
+.rail.gold>i{background:var(--yellow)}
+.binder{padding-top:36px;position:relative}
+.binder::before{content:"";position:absolute;left:16px;right:16px;top:12px;height:12px;background:radial-gradient(circle,var(--pink) 5.5px,transparent 6px) repeat-x;background-size:22px 12px}
+.bars2{display:flex;align-items:flex-end;gap:4px;height:110px;border-bottom:1.5px solid var(--line);position:relative}
+.bars2 .b{flex:1;background:var(--pink);border-radius:6px 6px 0 0;min-height:3px;position:relative;border:1px solid var(--brick);border-bottom:0}
+.bars2 .b span{position:absolute;top:-17px;left:0;right:0;text-align:center;font-size:10px;font-weight:600}
+.bars2 .b.today{background:#fcefb6;border-color:var(--yellow)}
+.bars2 .target{position:absolute;left:0;right:0;border-top:2px dashed #4f9a63}
+.bars2x{display:flex;gap:4px;font-size:11px;color:var(--mute);margin-top:4px}
+.bars2x span{flex:1;text-align:center}
+.tips .li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1.5px dashed var(--line);font-size:15px}
+.tips .li:first-child{border-top:0}
+.tips .li .chip{flex:none}
+.tblw table{min-width:640px}
+.tblw thead th{background:var(--pink2)}
+.tblw td select{width:auto;min-height:36px;padding:4px 8px;font-size:14px}
+.tblw td a{font-weight:600}
+.badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--brick);color:#fff;font-size:11px;letter-spacing:0;margin-left:4px}
