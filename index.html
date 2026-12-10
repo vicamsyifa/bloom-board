@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bloom Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Lexend:wght@300;400;500;600;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css?v=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f9d0e1">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bloom">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#hari-ini"><span id="plantMini" class="pmini"></span><span class="b1">bloom</span><span class="b2">board</span></a>
+  <button class="addw" id="quickAdd" title="Catat cepat">+ Catat</button>
+  <span class="saved"><i></i>Tersimpan di perangkat ini</span>
+  <nav class="nav" id="nav">
+    <a href="#hari-ini">Hari ini</a>
+    <a href="#minggu">Jadwal</a>
+    <a href="#lamaran">Lamaran</a>
+    <a href="#peluang">Peluang</a>
+    <a href="#uang">Uang</a>
+    <a href="#badan">Badan</a>
+    <a href="#arah">Arah hidup</a>
+    <a href="#bacaan">Bacaan</a>
+    <a href="#review">Review</a>
+    <a href="#pengaturan">Pengaturan</a>
+  </nav>
+</header>
+<main id="view"><p class="band">Memuat…</p></main>
+<div id="modal" class="modal" hidden><div class="sheet" role="dialog" aria-modal="true"><button class="x" id="modalX" aria-label="Tutup">×</button><div id="modalBody"></div></div></div>
+<div id="toast" class="toast" hidden></div>
+
+<script src="data/peluang.js"></script>
+<script src="data/cuan.js"></script>
+<script src="data/bacaan.js"></script>
+<script src="data/arah.js"></script>
+<script src="js/firebase-config.js?v=1"></script>
+<script src="js/app.js?v=1"></script>
+<script>if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "Bloom Board",
+  "short_name": "Bloom",
+  "description": "Jadwal harian, lamaran kerja, peluang, keuangan, dan arah hidup.",
+  "start_url": "./#hari-ini",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fdf8f1",
+  "theme_color": "#f9d0e1",
+  "lang": "id",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
