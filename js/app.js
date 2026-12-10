@@ -913,6 +913,73 @@ R.pengaturan.after = () => {
   bindSyncCard();
 };
 
+/* ---------- PANDUAN ---------- */
+const MENUS = [
+  ['hari-ini', 'Hari ini', 'Halaman utama. Kotak gelap "Lakukan sekarang" selalu berisi satu langkah berikutnya. Tekan Mulai untuk mode fokus (timer + cara mengerjakan), lalu Selesai. Di bawahnya jadwal lengkap per pagi, siang, sore, malam.'],
+  ['minggu', 'Jadwal', 'Tabel kebiasaan Senin–Minggu. Ubah jam, menit, hari, dan versi mini setiap kebiasaan, tambah kebiasaan baru, atau masukkan semuanya ke Google Calendar supaya ada pengingat di HP.'],
+  ['lamaran', 'Lamaran', 'Sama seperti Bloom Board lama: target besar, hitungan hari ini, respons, follow-up, form tambah lamaran, dan tabel. Ada juga analisis lowongan untuk mencocokkan job description dengan CV-mu.'],
+  ['peluang', 'Peluang', 'Radar diperbarui otomatis tiap pagi (BUMN, CPNS, MT, lowongan, beasiswa). Simpan yang cocok ke Daftarku supaya tenggatnya muncul di Hari ini. Ada juga sumber resmi, pencarian siap pakai, dan ide cuan.'],
+  ['uang', 'Uang', 'Catat pemasukan dan pengeluaran (boleh tulis "25rb"). Asisten menghitung sisa aman per hari, kategori terbesar, dan peringatan anggaran. Ada tujuan tabungan seperti dana darurat.'],
+  ['badan', 'Badan', 'Timbang seminggu sekali, lihat grafiknya, ikuti program olahraga bertahap, dan pantau 4 kebiasaan makan.'],
+  ['arah', 'Arah hidup', 'Jurnal energi, enam jalur yang cocok dengan latar belakangmu beserta eksperimen 2 minggu, ikigai, nilai hidup, tiga versi hidup, dan bukti kemajuan.'],
+  ['bacaan', 'Bacaan', 'Buku, jurnal, dan artikel pilihan. Tandai "sedang dibaca" supaya muncul di atas. Satu bacaan dalam satu waktu.'],
+  ['review', 'Review', 'Setiap Minggu malam: lihat angka minggu ini tanpa menghakimi, jawab 4 pertanyaan, pilih 1 fokus minggu depan.'],
+  ['pengaturan', 'Pengaturan', 'Jam bangun dan tidur, target lamaran, course, tinggi dan target berat, sinkron Google, cadangan data.']
+];
+function setupSteps() {
+  const L = Object.values(S.log);
+  return [
+    ['Isi Pengaturan: jam bangun, jam tidur, course, tinggi & target berat', !!(S.settings.u && (S.settings.course || S.settings.height)), '#pengaturan'],
+    ['Pindahkan lamaran dari Bloom Board lama (file cadangan)', live(S.apps).length > 0, '#lamaran'],
+    ['Masuk dengan Google supaya laptop dan HP sama', !!sync.user, '#pengaturan'],
+    ['Pasang aplikasi di layar utama HP', window.matchMedia && matchMedia('(display-mode: standalone)').matches, null],
+    ['Masukkan jadwal ke Google Calendar (file .ics)', !!S.settings.icsDone, '#minggu'],
+    ['Malam ini: isi "Siapkan besok"', L.some(x => x && x.plan), '#hari-ini'],
+    ['Simpan 1 peluang dari Radar ke Daftarku', live(S.opps).length > 0, '#peluang'],
+    ['Pilih 1 jalur di Arah hidup dan mulai eksperimennya', live(S.exps).length > 0, '#arah']
+  ];
+}
+R.panduan = () => {
+  const st = setupSteps(), done = st.filter(x => x[1]).length, t = today();
+  const wk = WEEK.map(i => { const d = addDays(weekKey(t), (i + 6) % 7); return [DOW[i], plan(d).filter(h => !h.extra && !['bangun', 'uang', 'skincare', 'besok', 'tutup', 'gerak'].includes(h.id)).map(h => h.name)]; });
+  return `<section class="band"><span class="eyebrow">Panduan</span><h1>Cukup ikuti satu langkah berikutnya.</h1><p class="hand">sisanya biar aplikasi yang atur</p>
+  <p class="mute" style="max-width:70ch">Aplikasi ini dibuat supaya kamu tidak perlu memikirkan harus mulai dari mana. Buka <b>Hari ini</b>, kerjakan kotak "Lakukan sekarang", tandai selesai, lalu lanjut ke langkah berikutnya. Mood sedang turun? Pakai versi mini. Kecil tetap dihitung.</p>
+  <div class="grid2 mt"><div class="stack">
+    <div class="card butter"><div class="row between"><h2>Langkah awal</h2><span class="chip">${done}/${st.length}</span></div><p class="small">Sekali saja di minggu pertama. Yang sudah selesai tercentang otomatis.</p>
+      <ul class="checks">${st.map(([n, ok, href]) => `<li><label style="cursor:default"><input type="checkbox" disabled ${ok ? 'checked' : ''}> <span>${ok ? `<s class="mute">${esc(n)}</s>` : href ? `<a href="${href}">${esc(n)}</a>` : esc(n)}</span></label></li>`).join('')}</ul></div>
+    <div class="card"><h2>Alur satu hari</h2><ol class="steps">
+      <li><b>Pagi:</b> berdiri, tekan <i>Aku sudah bangun</i>, jalani ritual 10 menit, pilih energi hari ini, lalu olahraga. 30 menit pertama tanpa urusan lamaran.</li>
+      <li><b>Pagi–siang:</b> bahasa Inggris (aplikasi TOEFL), kirim lamaran, cek email. Hari Senin, Rabu, Jumat ada course.</li>
+      <li><b>Siang–sore:</b> sesuai giliran hari itu: radar peluang, editan Azkie, kulik bisnis/konten, atau bodycare.</li>
+      <li><b>Malam:</b> catat uang, skincare, <i>Siapkan besok</i> (tugas pertama + satu hal yang kamu tunggu), lalu <i>Tutup hari</i> (3 kemenangan + jurnal energi).</li>
+      <li><b>Tidur</b> pukul ${esc(S.settings.sleep)}, HP dicas jauh dari kasur.</li></ol></div>
+    <div class="card"><h2>Giliran minggu ini</h2><p class="small mute">Di luar kebiasaan harian (bangun, olahraga, uang, skincare, siapkan besok, tutup hari).</p>
+      <table class="mt"><tbody>${wk.map(([d, xs]) => `<tr><td style="white-space:nowrap"><b style="font-weight:600">${d}</b></td><td class="small">${xs.map(esc).join(' · ') || '<span class="mute">Hari pulih</span>'}</td></tr>`).join('')}</tbody></table></div>
+    <div class="card"><h2>Setiap menu</h2>${MENUS.map(([h, n, d]) => `<div class="src"><a href="#${h}">${n} →</a><div class="small">${d}</div></div>`).join('')}
+      <div class="src"><b>Tombol + Catat</b><div class="small">Di pojok kanan atas. Catat cepat pengeluaran, pemasukan, lamaran, peluang, kemenangan, berat badan, atau tugas mendadak dari halaman mana pun.</div></div></div>
+  </div><div class="stack">
+    <div class="card mint"><h2>Hari berat</h2><p class="small">Pilih energi "Berat" atau "Lelah", atau tekan <i>Hari berat? Pakai versi mini</i>. Setiap kebiasaan berubah jadi versi kecilnya (jalan 5 menit, kirim 1 lamaran, cuci muka + pelembap). Selesaikan minimal 2 langkah dan bunga hari itu tetap tumbuh.</p>
+      <p class="small"><b>Aturan emas:</b> boleh bolong sehari, jangan dua hari berturut-turut.</p></div>
+    <div class="card"><h2>Kebun bunga</h2><div class="row mt">${[[1, 'tunas', '1 langkah'], [2, 'kuncup', 'minimal 2 langkah'], [3, 'mekar', 'separuh jadwal'], [4, 'mekar penuh', 'hampir semua']].map(([l, n, d]) => `<div style="text-align:center;width:76px"><div style="width:52px;margin:auto">${flower(l, l)}</div><div class="small"><b>${n}</b><br><span class="mute">${d}</span></div></div>`).join('')}</div>
+      <p class="small mt">"Hari tidak nol" = minimal 2 langkah selesai. Angka di atas kebun menghitung berapa hari berturut-turut kamu tidak nol.</p></div>
+    <div class="card butter"><h2>Supaya tidak tidur lagi</h2><ul class="small"><li>Alarm di seberang kamar, bukan di samping bantal.</li><li>Botol air di sebelah alarm: begitu berdiri, langsung minum.</li><li>Semalam sudah tahu satu hal kecil yang ditunggu pagi ini.</li><li>Rapikan kasur dan pindah ruangan sebelum buka HP.</li><li>Bangun terlambat? Tetap tekan <i>Aku sudah bangun</i>. Itu tetap kemenangan.</li></ul></div>
+    <div class="card"><h2>Fokus & anti ceroboh</h2><ul class="small"><li>Tekan <b>Mulai</b> pada langkah mana pun untuk mode fokus: timer 10/25/45 menit, HP disingkirkan, langkah-langkah tertulis.</li><li>Sebelum kirim lamaran, buka <b>Cek sebelum kirim</b> di form lamaran: nama perusahaan, posisi, file CV, lampiran.</li><li>Aplikasi memberi tahu kalau perusahaan dan posisi yang sama pernah kamu catat.</li></ul></div>
+    <div class="card sky"><h2>Radar otomatis</h2><p class="small">Setiap pagi pukul 06.00 asisten riset di laptop mencari peluang baru dari sumber resmi lalu mengirimnya ke aplikasi. Peluang baru diberi tanda <span class="chip ok">baru</span> dan angkanya muncul di menu Peluang. Syaratnya laptop dan aplikasi Claude menyala; kalau tidak, radar jalan begitu dibuka lagi.</p><p class="small">Selalu cek ulang di situs resmi. Seleksi resmi tidak pernah meminta bayaran.</p></div>
+    <div class="card"><h2>HP, sinkron, dan data</h2><ul class="small">
+      <li><b>Pasang di HP:</b> buka alamat aplikasi di Safari → tombol Bagikan → <i>Tambahkan ke Layar Utama</i> (iPhone), atau Chrome → ⋮ → <i>Tambahkan ke layar utama</i> (Android).</li>
+      <li><b>Sinkron:</b> Pengaturan → Masuk dengan Google, di laptop dan HP dengan akun yang sama.</li>
+      <li><b>Data lama:</b> di Bloom Board lama tekan unduh cadangan, lalu di Lamaran pilih <i>Impor cadangan Bloom Board lama</i>.</li>
+      <li><b>Cadangan:</b> Pengaturan → Unduh cadangan, sebulan sekali.</li>
+      <li><b>Pengingat:</b> Jadwal → Masukkan ke Google Calendar, lalu impor file .ics di Google Calendar (laptop).</li></ul></div>
+  </div></div></section>`;
+};
+function welcome() {
+  S.settings.guideSeen = 1; stamp(S.settings); save();
+  modal(`<span class="hand">selamat datang!</span><h2>Begini cara pakainya</h2>
+  <ol class="steps"><li><b>Buka Hari ini setiap pagi</b> dan kerjakan kotak "Lakukan sekarang". Itu selalu langkah berikutnya.</li><li><b>Mood sedang berat?</b> Pakai versi mini. Kecil tetap dihitung dan bunga tetap tumbuh.</li><li><b>Setiap malam</b> isi <i>Siapkan besok</i> dan <i>Tutup hari</i>, supaya besok pagi tinggal jalan.</li></ol>
+  <div class="row mt"><a class="btn pri" href="#panduan" data-close>Baca panduan & langkah awal</a><button class="btn ghost" data-close>Langsung mulai</button></div>`);
+}
+
 /* ---------- catat cepat ---------- */
 function quickModal() {
   modal(`<h2>Catat cepat</h2><div class="grid3 mt" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
@@ -942,7 +1009,7 @@ const A = {
   editH: el => editHabitModal(el.dataset.id),
   delH: el => { if (!confirm('Hapus kebiasaan ini?')) return; S.habits[el.dataset.id] = stamp({ del: true }); save(); closeModal(); render(); },
   resetH: el => { S.habits[el.dataset.id] = stamp({}); save(); closeModal(); render(); },
-  ics: () => icsExport(),
+  ics: () => { icsExport(); setS('icsDone', 1); save(); },
   addApp: () => { closeModal(); if (location.hash !== '#lamaran') location.hash = '#lamaran'; setTimeout(() => { const c = $('#fApp [name=co]'); if (c) { c.scrollIntoView({ block: 'center' }); c.focus(); } }, 80); },
   newGoal: () => { location.hash = '#pengaturan'; setTimeout(() => { const c = $('#fSet [name=apDeadline]'); if (c) { c.scrollIntoView({ block: 'center' }); c.focus(); } }, 80); },
   saveCv: () => { setS('cv', $('#cvtext').value.trim()); save(); toast('Ringkasan CV tersimpan'); },
@@ -1050,5 +1117,6 @@ let lastDay = today();
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !modalOpen() && (today() !== lastDay || location.hash === '' || location.hash === '#hari-ini')) { lastDay = today(); render(); } });
 setInterval(() => { if (!modalOpen() && (location.hash === '' || location.hash === '#hari-ini') && !(document.activeElement && document.activeElement.matches('input,textarea,select'))) render(); }, 5 * 60 * 1000);
 render();
+if (!S.settings.guideSeen && !live(S.apps).length) welcome();
 initSync();
 }
