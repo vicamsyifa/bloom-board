@@ -65,7 +65,7 @@ const HOW = {
 /* ---------- penyimpanan ---------- */
 const KEY = 'bloom.v2';
 const blank = () => ({
-  settings: { u: 0, name: 'Vica', wake: '05:30', sleep: '22:00', start: today(), apTarget: 3, height: 0, goalKg: 0, course: '', coursePct: 0, courseEnd: '', toefl: TOEFL_URL, apTotal: 100, apDeadline: '2026-12-31', radarSeen: '', cv: 'Lulusan S1 Teknik Robotika dan Kecerdasan Buatan, Universitas Airlangga (2022–2026), IPK 3,56. Skripsi: sistem inspeksi barcode otomatis dengan RT-DETRv2 (object detection, computer vision). Magang di PT Yamaha Musical Products Indonesia: inspeksi cacat otomatis dan monitoring tangki plating. Proyek: aplikasi deteksi obat TB (YOLOv8, OpenCV, Flask), smart parking IoT (Arduino, ESP8266, sensor), aplikasi risiko utang dengan Gemini API (FastAPI, React, Firestore). Skill: Python, PyTorch, YOLO, OpenCV, computer vision, deep learning, machine learning, FastAPI, Flask, React, REST API, Git, Arduino, IoT, sensor, control system, automation, video editing, presentation, English.' },
+  settings: { u: 0, name: 'Vica', wake: '05:30', sleep: '22:00', start: today(), apTarget: 3, height: 0, goalKg: 0, course: '', coursePct: 0, courseEnd: '', toefl: TOEFL_URL, apTotal: 100, apDeadline: '2026-12-31', radarSeen: '', },
   habits: {}, log: {}, apps: {}, wish: {}, opps: {}, checked: {}, tx: {}, budget: { u: 0, cats: {}, save: 0 }, goals: {}, body: {}, compass: {}, paths: {}, exps: {}, reviews: {}, reads: {}
 });
 let S = null;
@@ -540,14 +540,8 @@ R.lamaran = () => {
         <div class="li"><span class="chip red">Template</span><div>Simpan 3 versi CV: CV/AI, automation/industri, dan product. Ganti satu baris ringkasan sesuai posisi.</div></div>
       </div>
       <div class="row small mt">${PORTALS.map(([n, u]) => `<a class="btn sm" href="${u}" target="_blank" rel="noopener">${n} ↗</a>`).join('')}</div></div>
-    <div class="card"><div class="row between"><h2>Cocokkan lowongan dengan CV-ku</h2><span class="chip">offline</span></div>
-      <p class="small mute">Tempel job description. Hasilnya: skor kecocokan dari skill yang diminta, keyword yang perlu muncul di CV, dan kalimat pembuka cover letter. Untuk analisis lebih dalam, salin prompt-nya ke Claude atau ChatGPT.</p>
-      <details ${S.settings.cv ? '' : 'open'}><summary>Ringkasan CV &amp; skill-ku</summary><textarea id="cvtext" placeholder="Pendidikan, pengalaman, proyek, skill">${esc(S.settings.cv || '')}</textarea><button class="btn sm mt" data-a="saveCv">Simpan ringkasan</button></details>
-      <div class="form mt"><label class="f">Perusahaan<input type="text" id="jdCo" value="${esc((tab.jd || {}).co || '')}"></label><label class="f">Posisi<input type="text" id="jdRole" value="${esc((tab.jd || {}).role || '')}"></label></div>
-      <textarea id="jdtext" class="mt" placeholder="Tempel job description di sini…" style="min-height:140px">${esc((tab.jd || {}).text || '')}</textarea>
-      <div class="row mt"><button class="btn pri" data-a="jd">Analisis lowongan</button><button class="btn ghost" data-a="jdPrompt">Salin prompt untuk AI</button></div>
-      ${jdView()}
-      <details class="mt"><summary>Template follow-up</summary><p class="small" id="fuT" style="background:var(--soft);padding:10px 12px;border-radius:10px">Selamat pagi Bapak/Ibu. Saya Vica Mawaddatus Syifa, lulusan Teknik Robotika dan Kecerdasan Buatan Universitas Airlangga. Pada [tanggal] saya melamar posisi [posisi] di [perusahaan]. Saya ingin menanyakan perkembangan proses seleksinya, dan saya tetap sangat tertarik untuk berkontribusi. Terima kasih atas waktunya.</p><button class="btn sm" data-a="copy" data-t="fuT">Salin template</button></details>
+    <div class="card"><h2>Template follow-up</h2><p class="small mute">Pakai untuk lamaran yang 7 hari belum ada kabar.</p>
+      <p class="small mt" id="fuT" style="background:var(--soft);padding:10px 12px;border-radius:10px">Selamat pagi Bapak/Ibu. Saya Vica Mawaddatus Syifa, lulusan Teknik Robotika dan Kecerdasan Buatan Universitas Airlangga. Pada [tanggal] saya melamar posisi [posisi] di [perusahaan]. Saya ingin menanyakan perkembangan proses seleksinya, dan saya tetap sangat tertarik untuk berkontribusi. Terima kasih atas waktunya.</p><button class="btn sm" data-a="copy" data-t="fuT">Salin template</button>
     </div>
   </div>
   <div class="card mt2"><div class="row between"><h2>Daftar lamaran</h2><span class="small mute">${list.length} ditampilkan</span></div>
@@ -593,43 +587,6 @@ function appModal(id) {
     if (a.st !== o.st) o.hist = (a.hist || []).concat([[today(), o.st]]);
     S.apps[id] = stamp(o); save(); closeModal(); toast('Tersimpan'); render();
   };
-}
-/* analisis lowongan tanpa internet: cocokkan skill yang diminta dengan ringkasan CV */
-const KW = [['python'], ['c++', 'cpp'], ['java'], ['javascript', 'typescript'], ['sql', 'mysql', 'postgresql'], ['pytorch'], ['tensorflow', 'keras'], ['opencv'], ['yolo'], ['computer vision', 'image processing', 'visi komputer'], ['object detection', 'deteksi objek'], ['segmentation'], ['deep learning'], ['machine learning'], ['nlp', 'natural language'], ['llm', 'generative ai', 'genai'], ['data analysis', 'analisis data', 'data analytics'], ['pandas', 'numpy'], ['scikit-learn', 'sklearn'], ['fastapi'], ['flask', 'django'], ['react'], ['rest api', 'api'], ['docker'], ['kubernetes'], ['git', 'github'], ['linux'], ['aws', 'gcp', 'azure', 'cloud'], ['mlops', 'model deployment'], ['edge', 'jetson', 'raspberry pi'], ['ros'], ['plc'], ['scada', 'hmi'], ['arduino', 'esp32', 'esp8266', 'microcontroller', 'mikrokontroler'], ['iot', 'internet of things'], ['embedded'], ['sensor'], ['robot', 'robotic'], ['automation', 'otomasi'], ['control system', 'sistem kendali', 'pid'], ['matlab', 'simulink'], ['solidworks', 'autocad', 'inventor', 'cad'], ['lean', 'kaizen', 'six sigma'], ['quality control', 'quality assurance', 'qc', 'qa'], ['manufacturing', 'manufaktur', 'production', 'produksi'], ['power bi', 'tableau', 'looker'], ['excel'], ['english', 'bahasa inggris', 'toefl', 'ielts'], ['communication', 'komunikasi'], ['teamwork', 'kerja sama tim'], ['problem solving'], ['project management', 'manajemen proyek'], ['leadership', 'kepemimpinan'], ['presentation', 'presentasi']];
-const hasKw = (txt, al) => al.some(k => new RegExp('(^|[^a-z0-9+])' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^a-z0-9+])').test(txt));
-function analyzeJD() {
-  const jd = ($('#jdtext').value || '').toLowerCase(), cv = (S.settings.cv || '').toLowerCase();
-  tab.jd = { text: $('#jdtext').value, co: $('#jdCo').value.trim(), role: $('#jdRole').value.trim() };
-  if (jd.length < 40) { tab.jd.res = { err: 'Tempel job description yang lebih lengkap dulu.' }; return render(); }
-  if (cv.length < 20) { tab.jd.res = { err: 'Isi ringkasan CV & skill-ku dulu (sekali saja).' }; return render(); }
-  const asked = KW.filter(al => hasKw(jd, al)), matched = asked.filter(al => hasKw(cv, al)), gaps = asked.filter(al => !hasKw(cv, al));
-  const fit = asked.length ? Math.round(matched.length / asked.length * 100) : 0;
-  const yrs = (jd.match(/(\d+)\s*\+?\s*(tahun|years?)/) || [])[1];
-  const role = tab.jd.role || 'this role', co = tab.jd.co || 'your company', top = matched.slice(0, 3).map(a => a[0]);
-  tab.jd.res = {
-    fit, asked: asked.length, matched: matched.map(a => a[0]), gaps: gaps.map(a => a[0]), yrs,
-    verdict: !asked.length ? 'Skill teknis di lowongan ini tidak terbaca. Baca manual.' : fit >= 70 ? 'Sangat cocok: masuk kelompok 30% (sesuaikan CV).' : fit >= 45 ? 'Cukup cocok: kirim, tonjolkan skill yang sama.' : 'Kurang cocok: pakai lamaran cepat atau lewati.',
-    en: `I am excited to apply for the ${role} position at ${co}. As a Robotics and Artificial Intelligence Engineering graduate from Universitas Airlangga${top.length ? ' with hands-on experience in ' + top.join(', ') : ''}, I have built computer vision inspection systems, including my thesis on automated barcode inspection with RT-DETRv2 and defect inspection work at PT Yamaha Musical Products Indonesia.`,
-    id: `Dengan antusias saya melamar posisi ${tab.jd.role || '[posisi]'} di ${tab.jd.co || '[perusahaan]'}. Sebagai lulusan Teknik Robotika dan Kecerdasan Buatan Universitas Airlangga${top.length ? ' yang terbiasa dengan ' + top.join(', ') : ''}, saya telah membangun sistem inspeksi berbasis computer vision, termasuk skripsi inspeksi barcode otomatis dengan RT-DETRv2 dan inspeksi cacat produk di PT Yamaha Musical Products Indonesia.`
-  };
-  render();
-}
-function jdView() {
-  const j = (tab.jd || {}).res; if (!j) return '';
-  if (j.err) return `<p class="tip warn mt">${esc(j.err)}</p>`;
-  return `<div class="stack mt"><div class="row"><span class="chip ${j.fit >= 70 ? 'ok' : j.fit >= 45 ? 'warn' : 'red'}" style="font-size:15px">Kecocokan ${j.fit}%</span><b>${esc(j.verdict)}</b></div>
-  ${j.yrs ? `<p class="small">Lowongan menyebut pengalaman <b>${esc(j.yrs)} tahun</b>. Untuk fresh graduate, tetap kirim kalau skill-nya cocok: banyak syarat tahun itu fleksibel.</p>` : ''}
-  <div><span class="eyebrow">Sudah cocok (${j.matched.length}/${j.asked})</span><p class="small">${j.matched.map(esc).join(' · ') || '—'}</p></div>
-  <div><span class="eyebrow">Celah</span><p class="small">${j.gaps.map(esc).join(' · ') || 'Tidak ada'}</p></div>
-  <div><span class="eyebrow">Keyword untuk CV</span><div class="row">${j.matched.concat(j.gaps.slice(0, 3)).map(k => `<span class="chip">${esc(k)}</span>`).join('')}</div><p class="small mute">Tulis keyword yang memang kamu kuasai persis seperti di lowongan, supaya lolos filter ATS. Jangan menulis yang belum kamu bisa.</p></div>
-  <div><span class="eyebrow">Pembuka cover letter (EN)</span><p class="small" id="jdEn">${esc(j.en)}</p><button class="btn sm" data-a="copy" data-t="jdEn">Salin</button></div>
-  <div><span class="eyebrow">Pembuka (ID)</span><p class="small" id="jdId">${esc(j.id)}</p><button class="btn sm" data-a="copy" data-t="jdId">Salin</button></div>
-  ${tab.jd.co && tab.jd.role ? `<div><button class="btn" data-a="jdAdd">+ Masukkan ke daftar lamaran (${esc(tab.jd.co)} · ${esc(tab.jd.role)})</button></div>` : ''}</div>`;
-}
-function jdPrompt() {
-  const jd = $('#jdtext').value.trim(); if (!jd) return toast('Tempel job description dulu');
-  const p = `Kamu adalah career coach untuk fresh graduate Indonesia. Bandingkan CV dan lowongan berikut.\n\nCV:\n${S.settings.cv || '(belum diisi)'}\n\nLowongan${$('#jdCo').value ? ' di ' + $('#jdCo').value : ''}${$('#jdRole').value ? ' untuk posisi ' + $('#jdRole').value : ''}:\n${jd}\n\nBerikan: (1) skor kecocokan 0-100 dan alasannya, (2) 5 keyword yang harus muncul di CV (hanya yang benar-benar aku kuasai), (3) 3 bullet CV yang ditulis ulang sesuai lowongan, (4) paragraf pembuka cover letter dalam bahasa Inggris, (5) 3 pertanyaan interview yang kemungkinan muncul beserta poin jawabannya.`;
-  (navigator.clipboard ? navigator.clipboard.writeText(p) : Promise.reject()).then(() => toast('Prompt disalin. Tempel di Claude atau ChatGPT.'), () => { modal(`<h2>Salin prompt</h2><textarea style="min-height:300px">${esc(p)}</textarea>`); });
 }
 // Impor: file cadangan Bloom Board lama (bloom-board-cadangan-*.json), JSON lain, CSV, atau tabel yang ditempel
 const normSt = s => { s = String(s || '').trim(); const hit = STATUSES.find(x => x.toLowerCase() === s.toLowerCase()); if (hit) return hit; s = s.toLowerCase(); if (/diterima|accept|hired/.test(s)) return 'Diterima'; if (/offer/.test(s)) return 'Offering'; if (/tolak|reject|gagal/.test(s)) return 'Ditolak'; if (/interview|wawancara/.test(s)) return 'Interview'; if (/psiko/.test(s)) return 'Psikotes'; if (/tes|test|assess/.test(s)) return 'Tes teknis'; if (/lihat|view|screen|review|proses/.test(s)) return 'Dilihat'; return 'Terkirim'; };
@@ -1025,7 +982,7 @@ R.pengaturan.after = () => {
 const MENUS = [
   ['hari-ini', 'Hari ini', 'Halaman utama. Kotak gelap "Lakukan sekarang" selalu berisi satu langkah berikutnya. Tekan Mulai untuk mode fokus (timer + cara mengerjakan), lalu Selesai. Di bawahnya jadwal lengkap per pagi, siang, sore, malam.'],
   ['minggu', 'Jadwal', 'Tabel kebiasaan Senin–Minggu. Ubah jam, menit, hari, dan versi mini setiap kebiasaan, tambah kebiasaan baru, atau masukkan semuanya ke Google Calendar supaya ada pengingat di HP.'],
-  ['lamaran', 'Lamaran', 'Sama seperti Bloom Board lama: target besar, hitungan hari ini, respons, follow-up, form tambah lamaran, dan tabel. Ada juga analisis lowongan untuk mencocokkan job description dengan CV-mu.'],
+  ['lamaran', 'Lamaran', 'Sama seperti Bloom Board lama: target besar, hitungan hari ini, respons, follow-up, form tambah lamaran, dan tabel. Ada juga daftar "Lowongan mau dicoba" untuk menyimpan lowongan yang kamu temukan.'],
   ['peluang', 'Peluang', 'Radar diperbarui otomatis tiap pagi (BUMN, CPNS, MT, lowongan, beasiswa). Simpan yang cocok ke Daftarku supaya tenggatnya muncul di Hari ini. Ada juga sumber resmi, pencarian siap pakai, dan ide cuan.'],
   ['uang', 'Uang', 'Catat pemasukan dan pengeluaran (boleh tulis "25rb"). Asisten menghitung sisa aman per hari, kategori terbesar, dan peringatan anggaran. Ada tujuan tabungan seperti dana darurat.'],
   ['badan', 'Badan', 'Timbang seminggu sekali, lihat grafiknya, ikuti program olahraga bertahap, dan pantau 4 kebiasaan makan.'],
@@ -1125,9 +1082,6 @@ const A = {
   ics: () => { icsExport(); setS('icsDone', 1); save(); },
   addApp: () => { closeModal(); if (location.hash !== '#lamaran') location.hash = '#lamaran'; setTimeout(() => { const c = $('#fApp [name=co]'); if (c) { c.scrollIntoView({ block: 'center' }); c.focus(); } }, 80); },
   newGoal: () => { location.hash = '#pengaturan'; setTimeout(() => { const c = $('#fSet [name=apDeadline]'); if (c) { c.scrollIntoView({ block: 'center' }); c.focus(); } }, 80); },
-  saveCv: () => { setS('cv', $('#cvtext').value.trim()); save(); toast('Ringkasan CV tersimpan'); },
-  jd: () => analyzeJD(), jdPrompt: () => jdPrompt(),
-  jdAdd: () => { S.apps[uid()] = stamp({ co: tab.jd.co, role: tab.jd.role, d: today(), st: 'Terkirim', src: tab.lastSrc || SRC[0], loc: '', url: '', hist: [[today(), 'Terkirim']] }); save(); toast('Masuk ke daftar lamaran'); render(); },
   editApp: el => appModal(el.dataset.id),
   delApp: el => { if (!confirm('Hapus lamaran ini?')) return; S.apps[el.dataset.id] = stamp({ del: true }); save(); closeModal(); render(); },
   apf: el => { tab.ap = el.dataset.v; if (location.hash !== '#lamaran') location.hash = '#lamaran'; else render(); setTimeout(() => { const t = $('.tblw') || $('#apFilter'); if (t) t.scrollIntoView({ block: 'start' }); }, 80); },
