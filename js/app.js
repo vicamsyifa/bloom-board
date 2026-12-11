@@ -66,7 +66,7 @@ const HOW = {
 const KEY = 'bloom.v2';
 const blank = () => ({
   settings: { u: 0, name: 'Vica', wake: '05:30', sleep: '22:00', start: today(), apTarget: 3, height: 0, goalKg: 0, course: '', coursePct: 0, courseEnd: '', toefl: TOEFL_URL, apTotal: 100, apDeadline: '2026-12-31', radarSeen: '', cv: 'Lulusan S1 Teknik Robotika dan Kecerdasan Buatan, Universitas Airlangga (2022–2026), IPK 3,56. Skripsi: sistem inspeksi barcode otomatis dengan RT-DETRv2 (object detection, computer vision). Magang di PT Yamaha Musical Products Indonesia: inspeksi cacat otomatis dan monitoring tangki plating. Proyek: aplikasi deteksi obat TB (YOLOv8, OpenCV, Flask), smart parking IoT (Arduino, ESP8266, sensor), aplikasi risiko utang dengan Gemini API (FastAPI, React, Firestore). Skill: Python, PyTorch, YOLO, OpenCV, computer vision, deep learning, machine learning, FastAPI, Flask, React, REST API, Git, Arduino, IoT, sensor, control system, automation, video editing, presentation, English.' },
-  habits: {}, log: {}, apps: {}, opps: {}, checked: {}, tx: {}, budget: { u: 0, cats: {}, save: 0 }, goals: {}, body: {}, compass: {}, paths: {}, exps: {}, reviews: {}, reads: {}
+  habits: {}, log: {}, apps: {}, wish: {}, opps: {}, checked: {}, tx: {}, budget: { u: 0, cats: {}, save: 0 }, goals: {}, body: {}, compass: {}, paths: {}, exps: {}, reviews: {}, reads: {}
 });
 let S = null;
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { }
@@ -196,7 +196,7 @@ function blockRow(h, d, isNow) {
     <div class="act">${v === 1 ? '' : `<button class="btn sm ${isNow ? 'pri' : 'ghost'}" data-a="focus" data-id="${esc(h.id)}">Mulai</button>`}</div></li>`;
 }
 function progressHint(h, d) {
-  if (h.kind === 'lamar') return `${sentOn(d)}/${dailyTarget()} terkirim hari ini`;
+  if (h.kind === 'lamar') { const w = wishes().length; return `${sentOn(d)}/${dailyTarget()} terkirim hari ini${w ? ` · ${w} lowongan menunggu dicoba` : ''}`; }
   if (h.kind === 'course' && S.settings.course) return `Progres ${S.settings.coursePct || 0}%${S.settings.courseEnd ? ' · target selesai ' + fmtShort(S.settings.courseEnd) : ''}`;
   return '';
 }
@@ -252,7 +252,7 @@ function todayCounters(d) {
     <div class="stat"><b>${sentOn(d)}/${dailyTarget()}</b><span>lamaran hari ini</span></div>
     <div class="stat"><b>${sent}</b><span>lamaran minggu ini</span></div>
     <div class="stat"><b>${rp(out).replace('Rp ', 'Rp ')}</b><span>keluar bulan ini</span></div></div>
-    ${fu ? `<p class="tip mt"><a href="#lamaran" data-a="apf" data-v="follow">${fu} lamaran sudah 7+ hari tanpa kabar. Saatnya follow-up →</a></p>` : ''}${radarNew() ? `<p class="tip ok mt"><a href="#peluang">${radarNew()} peluang baru di Radar →</a></p>` : ''}</div>`;
+    ${fu ? `<p class="tip mt"><a href="#lamaran" data-a="apf" data-v="follow">${fu} lamaran sudah 7+ hari tanpa kabar. Saatnya follow-up →</a></p>` : ''}${wishes().length ? `<p class="tip warn mt"><a href="#lamaran">${wishes().length} lowongan menunggu dicoba →</a></p>` : ''}${radarNew() ? `<p class="tip ok mt"><a href="#peluang">${radarNew()} peluang baru di Radar →</a></p>` : ''}</div>`;
 }
 function deadlineCard() {
   const t = today();
@@ -337,7 +337,8 @@ function focusModal(id) {
     <div class="row mt" style="justify-content:center"><button class="btn pri" id="fgo" data-a="fgo">${focusT.end ? 'Jeda' : 'Mulai timer'}</button><button class="btn ok" data-a="fdone" data-id="${esc(id)}" data-v="1">Selesai</button>${h.mini ? `<button class="btn" data-a="fdone" data-id="${esc(id)}" data-v="0.5">Versi mini selesai</button>` : ''}</div>
     <p class="small mute mt">HP taruh di ruangan lain atau mode senyap. Kalau pikiran melayang ke hal lain, tulis di kertas, lalu kembali.</p>
     ${steps.length ? `<ol class="steps">${steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}
-    ${link ? `<div class="row mt" style="justify-content:center">${link}</div>` : ''}</div>`);
+    ${link ? `<div class="row mt" style="justify-content:center">${link}</div>` : ''}
+    ${h.kind === 'lamar' && wishes().length ? `<div style="text-align:left" class="mt2"><h3>Mulai dari daftar "mau dicoba"</h3><div class="list mt">${wishes().slice(0, 6).map(w => wishRow(w, true)).join('')}</div></div>` : ''}</div>`);
   tickClock();
 }
 const fmtClock = s => `${pad(Math.floor(s / 60))}:${pad(Math.floor(s % 60))}`;
@@ -516,6 +517,7 @@ R.lamaran = () => {
     <div class="track"><span class="t-name">Ada respons</span><div class="t-big">${responded}<small> (${pct(responded, g.n)}%)</small></div><div class="t-foot">psikotes, interview, tes, offering, ditolak</div></div>
     <button class="track" data-a="apf" data-v="follow"><span class="t-name">Perlu follow-up</span><div class="t-big">${follow.length}</div><div class="t-foot">terkirim lebih dari 7 hari tanpa kabar</div></button>
   </div>
+  ${wishCard()}
   <div class="card mt2"><h2>Tambah lamaran</h2><form id="fApp" class="form mt">
     <label class="f">Perusahaan<input type="text" name="co" required placeholder="PT …"></label>
     <label class="f">Posisi<input type="text" name="role" required placeholder="Computer Vision Engineer"></label>
@@ -671,6 +673,57 @@ function exportApps() {
   download('lamaran-' + today() + '.csv', '﻿' + rows.join('\n'), 'text/csv');
 }
 
+/* ---------- lowongan mau dicoba ---------- */
+// Tempat menyimpan lowongan yang ditemukan di mana saja (LinkedIn, Instagram, grup WA) supaya tidak hilang.
+const wishes = () => live(S.wish).filter(([, w]) => w.st === 'antri').map(([id, w]) => Object.assign({ id }, w)).sort((a, b) => (a.deadline || '9999').localeCompare(b.deadline || '9999') || (a.added || '').localeCompare(b.added || ''));
+const srcFromUrl = u => { const h = (u.match(/^https?:\/\/([^/]+)/i) || [])[1] || ''; return /linkedin/.test(h) ? 'LinkedIn' : /glints/.test(h) ? 'Glints' : /jobstreet/.test(h) ? 'JobStreet' : /kalibrr/.test(h) ? 'Kalibrr' : /dealls/.test(h) ? 'Dealls' : /kitalulus/.test(h) ? 'KitaLulus' : /karirhub/.test(h) ? 'Karirhub' : /instagram/.test(h) ? 'Instagram' : /fhcibumn|rekrutmenbersama/.test(h) ? 'Rekrutmen BUMN' : h ? 'Website Resmi' : ''; };
+function wishForm(w = {}, id = '') {
+  return `<form id="fWish" class="form" data-id="${id}">
+    <label class="f full">Link lowongan<span class="h">Salin link dari LinkedIn, Instagram, atau web, lalu tempel di sini.</span><div class="row" style="flex-wrap:nowrap"><input type="url" name="url" value="${esc(w.url || '')}" placeholder="https://…">${navigator.clipboard && navigator.clipboard.readText ? '<button type="button" class="btn sm" data-a="pasteUrl">Tempel</button>' : ''}</div></label>
+    <label class="f">Perusahaan<input type="text" name="co" value="${esc(w.co || '')}" placeholder="PT …"></label>
+    <label class="f">Posisi<input type="text" name="role" value="${esc(w.role || '')}" placeholder="AI Engineer"></label>
+    <label class="f">Lokasi<input type="text" name="loc" value="${esc(w.loc || '')}" placeholder="Kota / Remote"></label>
+    <label class="f">Tenggat (kalau ada)<input type="date" name="deadline" value="${esc(w.deadline || '')}"></label>
+    <label class="f">Prioritas<select name="prio"><option value="biasa">Biasa</option><option value="tinggi" ${w.prio === 'tinggi' ? 'selected' : ''}>Tinggi: sangat cocok</option></select></label>
+    <label class="f">Ditemukan di<select name="src">${['', ...SRC].map(x => `<option value="${esc(x)}" ${x === (w.src || '') ? 'selected' : ''}>${x || 'Tebak dari link'}</option>`).join('')}</select></label>
+    <label class="f full">Catatan<span class="h">Syarat, cara daftar, email HR, atau tempel isi postingan supaya infonya tidak hilang.</span><textarea name="nt">${esc(w.nt || '')}</textarea></label>
+    <div class="full row"><button class="btn pri">${id ? 'Simpan' : 'Simpan untuk dicoba'}</button>${id ? `<button type="button" class="btn ghost" data-a="wishSkip" data-id="${id}">Hapus dari daftar</button>` : ''}</div></form>`;
+}
+function bindWishForm(after) {
+  const f = $('#fWish'); if (!f) return;
+  f.onsubmit = e => {
+    e.preventDefault(); const d = new FormData(f), id = f.dataset.id;
+    const w = Object.fromEntries(['url', 'co', 'role', 'loc', 'deadline', 'prio', 'src', 'nt'].map(k => [k, String(d.get(k) || '').trim()]));
+    if (!w.url && !w.co && !w.role) return toast('Isi minimal link atau nama perusahaan');
+    if (!w.src) w.src = srcFromUrl(w.url) || 'Lainnya';
+    if (!id && w.url && live(S.wish).some(([, x]) => x.url === w.url)) return toast('Lowongan ini sudah ada di daftar');
+    S.wish[id || uid()] = stamp(Object.assign({}, id ? S.wish[id] : { added: today(), st: 'antri' }, w));
+    save(); toast(id ? 'Tersimpan' : 'Tersimpan di "Mau dicoba". Infonya tidak akan hilang.'); if (after) after(); else render();
+  };
+}
+function wishModal(id, pre) { modal(`<h2>${id ? 'Ubah lowongan' : 'Lowongan untuk dicoba'}</h2><div class="mt">${wishForm(id ? S.wish[id] : pre || {}, id || '')}</div>`); bindWishForm(() => { closeModal(); render(); }); }
+function wishRow(w, compact) {
+  const t = today(), n = w.deadline ? diffDays(t, w.deadline) : null, age = w.added ? diffDays(w.added, t) : 0;
+  return `<div class="item"><div class="h"><div><b>${esc(w.co || 'Perusahaan belum diisi')}</b>${w.role ? ` <span class="mute">· ${esc(w.role)}</span>` : ''}</div>
+    <div class="row">${w.prio === 'tinggi' ? '<span class="chip red">prioritas</span>' : ''}${n != null ? `<span class="chip ${n < 0 ? '' : n <= 3 ? 'red' : 'sky'}">${n < 0 ? 'tenggat lewat' : n === 0 ? 'tenggat hari ini' : 'tenggat ' + n + ' hari lagi'}</span>` : ''}${age >= 3 ? `<span class="chip warn">disimpan ${age} hari lalu</span>` : ''}</div></div>
+    ${!compact && w.nt ? `<div class="small" style="white-space:pre-line">${esc(w.nt.length > 220 ? w.nt.slice(0, 220) + '…' : w.nt)}</div>` : ''}
+    <div class="row small">${w.loc ? `<span class="mute">${esc(w.loc)}</span>` : ''}${w.src ? `<span class="mute">via ${esc(w.src)}</span>` : ''}
+      ${w.url ? `<a class="btn sm" href="${esc(w.url)}" target="_blank" rel="noopener">Buka lowongan ↗</a>` : ''}<button class="btn sm pri" data-a="wishSent" data-id="${w.id}">Sudah kirim</button>${compact ? '' : `<button class="btn sm ghost" data-a="wishEdit" data-id="${w.id}">Ubah</button><button class="btn sm ghost" data-a="wishSkip" data-id="${w.id}">Lewati</button>`}</div></div>`;
+}
+function wishSent(id) {
+  const w = S.wish[id]; if (!w) return;
+  if (!w.co || !w.role) { const co = w.co || prompt('Nama perusahaan?') || '', role = w.role || prompt('Posisi?') || ''; if (!co || !role) return toast('Perlu nama perusahaan dan posisi'); w.co = co.trim(); w.role = role.trim(); }
+  S.apps[uid()] = stamp({ co: w.co, role: w.role, loc: w.loc || '', src: w.src || 'Lainnya', d: today(), url: w.url || '', nt: w.nt ? w.nt.slice(0, 300) : '', st: 'Terkirim', hist: [[today(), 'Terkirim']] });
+  w.st = 'kirim'; stamp(w); save(); closeModal();
+  const n = sentOn(today()), need = dailyTarget(); toast(n >= need ? `${n} lamaran hari ini. Target tercapai!` : `Masuk ke daftar lamaran. ${n}/${need} hari ini.`); render();
+}
+function wishCard() {
+  const ws = wishes(), old = ws.filter(w => w.added && diffDays(w.added, today()) >= 3).length;
+  return `<div class="card butter mt2"><div class="row between"><div><h2>Lowongan mau dicoba</h2><p class="small" style="margin:2px 0 0">${ws.length ? `${ws.length} menunggu${old ? ` · ${old} sudah disimpan 3+ hari, coba kirim hari ini` : ''}` : 'Temukan lowongan di LinkedIn, Instagram, atau grup? Simpan di sini dulu supaya tidak lupa.'}</p></div><button class="btn pri" data-a="wishNew">+ Simpan lowongan</button></div>
+    ${ws.length ? `<div class="list mt">${ws.map(w => wishRow(w)).join('')}</div>` : ''}
+    <p class="small mute mt">Tekan <b>Sudah kirim</b> setelah melamar: lowongan pindah ke Daftar lamaran dan hitungan hari ini bertambah.</p></div>`;
+}
+
 /* ---------- PELUANG ---------- */
 const OCAT = { kerja: 'Lowongan kerja', bumn: 'BUMN', cpns: 'CPNS & instansi', mt: 'Management Trainee / ODP', beasiswa: 'Beasiswa & S2', magang: 'Magang & pelatihan', lomba: 'Lomba & komunitas', lain: 'Lainnya' };
 const OST = [['minat', 'Tertarik'], ['siapkan', 'Menyiapkan berkas'], ['daftar', 'Sudah daftar'], ['hasil', 'Selesai / ada hasil'], ['lewat', 'Terlewat'], ['arsip', 'Tidak jadi']];
@@ -693,7 +746,7 @@ R.peluang = () => {
     const cats = [...new Set(act.map(x => x.cat))], fc = tab.rc || 'semua';
     const xs = act.filter(x => fc === 'semua' || x.cat === fc).sort((a, b) => (isNew(b) - isNew(a)) || (a.deadline || '9999').localeCompare(b.deadline || '9999'));
     const card = x => { const sv = savedOpp(x), n = x.deadline ? diffDays(t, x.deadline) : null; return `<div class="item"><div class="h"><div><b>${esc(x.title)}</b> <span class="mute">· ${esc(x.org || '')}</span></div><div class="row">${isNew(x) ? '<span class="chip ok">baru</span>' : ''}<span class="chip">${esc(OCAT[x.cat] || x.cat || '')}</span>${n != null ? `<span class="chip ${n < 0 ? '' : n <= 14 ? 'red' : 'sky'}">${n < 0 ? 'lewat ' + fmtShort(x.deadline) : 'tenggat ' + fmtShort(x.deadline) + ' · ' + (n === 0 ? 'hari ini' : n + ' hari')}</span>` : '<span class="chip">tanggal belum diumumkan</span>'}</div></div>
-      <div class="small">${esc(x.note || '')}</div><div class="row small">${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">Buka sumber resmi ↗</a>` : ''}${x.found ? `<span class="mute">ditemukan ${fmtShort(x.found)}</span>` : ''}${sv ? '<span class="chip ok">Tersimpan di Daftarku</span>' : `<button class="btn sm" data-a="saveOpp" data-k="${esc(x.title)}">Simpan ke Daftarku</button>`}</div></div>`; };
+      <div class="small">${esc(x.note || '')}</div><div class="row small">${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">Buka sumber resmi ↗</a>` : ''}${x.found ? `<span class="mute">ditemukan ${fmtShort(x.found)}</span>` : ''}${sv ? '<span class="chip ok">Tersimpan di Daftarku</span>' : `<button class="btn sm" data-a="saveOpp" data-k="${esc(x.title)}">Simpan ke Daftarku</button>`}${['kerja', 'mt', 'bumn', 'magang'].includes(x.cat) ? (live(S.wish).some(([, w]) => w.url && w.url === x.url) ? '<span class="chip ok">Ada di Mau dicoba</span>' : `<button class="btn sm ghost" data-a="radarWish" data-k="${esc(x.title)}">+ Mau dicoba</button>`) : ''}</div></div>`; };
     body = `<div class="card sky"><div class="row between"><div><b>${act.length} peluang aktif</b>${radarSeenBefore !== null && all.some(isNew) ? ` · <b>${all.filter(isNew).length} baru</b> sejak terakhir kamu buka` : ''}</div><span class="small">${radar.updated ? 'Diperbarui ' + esc(radar.updated) : 'Belum ada pembaruan otomatis'}</span></div>
       <p class="small" style="margin-bottom:0">Asisten riset memeriksa sumber resmi setiap pagi: menambah lowongan, beasiswa, BUMN, dan CPNS baru, serta memperbarui tenggat. Yang tenggatnya lewat otomatis turun ke bawah. Tetap cek ulang di situs resminya, dan jangan pernah membayar untuk ikut seleksi.</p></div>
     <div class="tabs">${[['semua', 'Semua'], ...cats.map(c => [c, OCAT[c] || c])].map(([k, n]) => `<button class="${fc === k ? 'on' : ''}" data-a="rcTab" data-v="${esc(k)}">${esc(n)}</button>`).join('')}</div>
@@ -1038,7 +1091,7 @@ function welcome() {
 /* ---------- catat cepat ---------- */
 function quickModal() {
   modal(`<h2>Catat cepat</h2><div class="grid3 mt" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
-  <button class="btn" data-a="qOut">Pengeluaran</button><button class="btn" data-a="qIn">Pemasukan</button><button class="btn" data-a="addApp">Lamaran</button><button class="btn" data-a="oppModal">Peluang</button><button class="btn" data-a="qWin">Kemenangan</button><button class="btn" data-a="weigh">Berat badan</button><button class="btn" data-a="addExtra" data-d="${today()}">Tugas hari ini</button></div>`);
+  <button class="btn" data-a="qOut">Pengeluaran</button><button class="btn" data-a="qIn">Pemasukan</button><button class="btn" data-a="wishNew">Lowongan mau dicoba</button><button class="btn" data-a="addApp">Lamaran terkirim</button><button class="btn" data-a="oppModal">Peluang</button><button class="btn" data-a="qWin">Kemenangan</button><button class="btn" data-a="weigh">Berat badan</button><button class="btn" data-a="addExtra" data-d="${today()}">Tugas hari ini</button></div>`);
 }
 function quickTx(t) {
   modal(`<h2>${t === 'in' ? 'Pemasukan' : 'Pengeluaran'}</h2><form id="fQ" class="form mt"><label class="f">Jumlah<input type="text" name="a" required autofocus placeholder="25rb"></label><label class="f">Kategori<select name="c">${(t === 'in' ? INC : OUTC).map(c => `<option>${c}</option>`).join('')}</select></label><label class="f full">Catatan<input type="text" name="n"></label><div class="full"><button class="btn pri">Catat</button></div></form>`);
@@ -1057,6 +1110,10 @@ const A = {
   fgo: el => { if (focusT.end) { focusT.left = Math.max(0, (focusT.end - Date.now()) / 1000); focusT.end = 0; el.textContent = 'Lanjutkan'; } else { focusT.end = Date.now() + (focusT.left || 600) * 1000; el.textContent = 'Jeda'; tickClock(); } },
   fdone: el => { setDone(el.dataset.id, today(), +el.dataset.v); focusT = { id: null, end: 0, left: 0, h: clearInterval(focusT.h) }; document.title = 'Bloom Board'; closeModal(); toast(+el.dataset.v === 1 ? 'Selesai. Kamu menepati janji ke dirimu sendiri.' : 'Versi mini selesai. Tetap dihitung!'); render(); },
   wake: () => doWake(),
+  wishNew: () => wishModal(), wishEdit: el => wishModal(el.dataset.id), wishSent: el => wishSent(el.dataset.id),
+  wishSkip: el => { const w = S.wish[el.dataset.id]; if (!w) return; w.st = 'lewat'; stamp(w); save(); closeModal(); toast('Dilewati. Fokus ke yang lebih cocok.'); render(); },
+  radarWish: el => { const x = radarItems().find(r => r.title === el.dataset.k); if (!x) return; S.wish[uid()] = stamp({ co: x.org || '', role: x.title, url: x.url || '', deadline: x.deadline || '', nt: x.note || '', src: srcFromUrl(x.url || '') || 'Lainnya', prio: 'biasa', added: today(), st: 'antri' }); save(); toast('Masuk ke "Lowongan mau dicoba"'); render(); },
+  pasteUrl: () => navigator.clipboard.readText().then(t => { const m = String(t).match(/https?:\/\/\S+/); const f = $('#fWish'); if (!f) return; if (m) { f.url.value = m[0]; if (!f.src.value) f.src.value = srcFromUrl(m[0]); } if (String(t).trim() !== (m ? m[0] : '') && !f.nt.value) f.nt.value = String(t).trim(); }, () => toast('Tidak bisa membaca clipboard. Tempel manual saja.')),
   breathe: () => breatheModal(), grateful: () => gratefulModal(),
   ritual: el => { const L = dayLog(today()); L.ritual = L.ritual || {}; L.ritual[el.dataset.i] = el.checked ? 1 : 0; stamp(L); save(); if ((B.wakeRitual || []).every((_, i) => L.ritual[i])) { toast('Ritual pagi selesai. Hari ini sudah dimulai dengan menang.'); render(); } },
   mood: el => { const L = dayLog(today()); L.mood = +el.dataset.v; if (L.mood <= 2) L.mini = true; stamp(L); save(); toast(L.mood <= 2 ? 'Oke. Hari ini pakai versi mini. Kecil tetap dihitung.' : 'Tercatat. Yuk mulai dari langkah berikutnya.'); render(); },
@@ -1172,6 +1229,7 @@ function bindSyncCard() { const a = $('#sin'); if (a) a.onclick = signIn; const 
 let lastDay = today();
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !modalOpen() && (today() !== lastDay || location.hash === '' || location.hash === '#hari-ini')) { lastDay = today(); render(); } });
 setInterval(() => { if (!modalOpen() && (location.hash === '' || location.hash === '#hari-ini') && !(document.activeElement && document.activeElement.matches('input,textarea,select'))) render(); }, 5 * 60 * 1000);
+{ const q = new URLSearchParams(location.search); if (q.has('share')) { const txt = [q.get('title'), q.get('text')].filter(Boolean).join('\n'), url = q.get('url') || (txt.match(/https?:\/\/\S+/) || [])[0] || ''; history.replaceState(null, '', location.pathname + '#lamaran'); setTimeout(() => wishModal(null, { url, nt: txt, src: srcFromUrl(url) }), 300); } }
 render();
 if (!S.settings.guideSeen && !live(S.apps).length) welcome();
 initSync();
