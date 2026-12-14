@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14 15:10",
+  "updated": "2026-12-15 06:10",
   "items": [
     {
       "title": "DBC Group Management Trainee (MT) 2027",
@@ -18,6 +18,15 @@
       "deadline": "2027-01-11",
       "note": "Menurut The Daily Star dan beberapa portal beasiswa, tenggat beasiswa EM 11 Januari 2027 (situs resmi tidak bisa dibuka saat dicek; pastikan di sana). S1 bidang komputasi/teknik + skor bahasa Inggris; cocok untuk jalur S2 AI dengan latar Python/PyTorch.",
       "found": "2026-12-12"
+    },
+    {
+      "title": "Stipendium Hungaricum 2027/2028",
+      "org": "Tempus Public Foundation (Pemerintah Hungaria)",
+      "cat": "beasiswa",
+      "url": "https://stipendiumhungaricum.hu/",
+      "deadline": "2027-01-15",
+      "note": "Call resmi 2027/28: tenggat aplikasi daring 15 Januari 2027 pukul 14.00 CET, lalu wajib dinominasikan mitra pengirim (Kemdiktisaintek) sampai akhir Februari 2027. Pilih S2 bidang AI/robotika/mekatronika; latar computer vision dan IPK 3,56 mendukung, siapkan skor bahasa Inggris.",
+      "found": "2026-12-15"
     }
   ]
 }
