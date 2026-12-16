@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 06:10",
+  "updated": "2026-12-16 12:38",
   "items": [
     {
       "title": "DBC Group Management Trainee (MT) 2027",
@@ -11,13 +11,40 @@
       "found": "2026-12-11"
     },
     {
+      "title": "BCA Management Development Program (MDP)",
+      "org": "BCA",
+      "cat": "mt",
+      "url": "https://bca.id/mtbca2027-1",
+      "deadline": "2027-01-08",
+      "note": "Batch Januari 2027 dibuka 4 Desember 2026 - 8 Januari 2027 (halaman resmi BCA Karir). Menurut media: S1 IPK min. 3,00 dan usia maks. 24 tahun; terbuka untuk fresh graduate, IPK 3,56 memenuhi.",
+      "found": "2026-12-16"
+    },
+    {
       "title": "DEAI Erasmus Mundus (Data Engineering & Artificial Intelligence) 2027-2029",
       "org": "Konsorsium DEAI (koordinator ULB, Belgia)",
       "cat": "beasiswa",
       "url": "https://deai.ulb.be/",
       "deadline": "2027-01-11",
-      "note": "Menurut The Daily Star dan beberapa portal beasiswa, tenggat beasiswa EM 11 Januari 2027 (situs resmi tidak bisa dibuka saat dicek; pastikan di sana). S1 bidang komputasi/teknik + skor bahasa Inggris; cocok untuk jalur S2 AI dengan latar Python/PyTorch.",
+      "note": "Tenggat beasiswa EM 11 Januari 2027 pukul 12.00 GMT, surat rekomendasi 18 Januari, menurut portal pihak ketiga (situs resmi tidak bisa dibuka; pastikan di sana). Mensyaratkan S1 dengan porsi ilmu komputer dan bahasa Inggris B2; cek apakah transkrip robotika/AI memenuhi.",
       "found": "2026-12-12"
+    },
+    {
+      "title": "EDISS Erasmus Mundus (Data-Intensive Intelligent Software Systems) 2027-2029",
+      "org": "Konsorsium EDISS (koordinator Åbo Akademi, Finlandia)",
+      "cat": "beasiswa",
+      "url": "https://www.master-ediss.eu/upcoming-application-rounds-ediss-intake-7/",
+      "deadline": "2027-01-12",
+      "note": "Beasiswa Erasmus Mundus €1.400/bulan selama 24 bulan; tutup 12 Januari pukul 15.00 waktu Helsinki (20.00 WIB). Wajib TOEFL/IELTS (bukan versi online) dan bekal ilmu komputer kuat; cocok untuk jalur software/AI.",
+      "found": "2026-12-16"
+    },
+    {
+      "title": "SPAR Spring 2027 (fellowship riset AI safety, remote)",
+      "org": "SPAR / Kairos",
+      "cat": "lomba",
+      "url": "https://sparai.org/",
+      "deadline": "2027-01-13",
+      "note": "Sepenuhnya remote, 8 Februari - 10 Mei 2027, 5-40 jam/minggu, usia 18+ tanpa syarat gelar. Tidak digaji, tetapi berguna untuk pengalaman riset AI dan portofolio S2; bekal Python/PyTorch relevan.",
+      "found": "2026-12-16"
     },
     {
       "title": "Stipendium Hungaricum 2027/2028",
@@ -27,6 +54,33 @@
       "deadline": "2027-01-15",
       "note": "Call resmi 2027/28: tenggat aplikasi daring 15 Januari 2027 pukul 14.00 CET, lalu wajib dinominasikan mitra pengirim (Kemdiktisaintek) sampai akhir Februari 2027. Pilih S2 bidang AI/robotika/mekatronika; latar computer vision dan IPK 3,56 mendukung, siapkan skor bahasa Inggris.",
       "found": "2026-12-15"
+    },
+    {
+      "title": "MAIA Erasmus Mundus (Medical Imaging and Applications) 2027-2029",
+      "org": "Konsorsium MAIA (koordinator Universitat de Girona)",
+      "cat": "beasiswa",
+      "url": "https://maiamaster.org/admission/",
+      "deadline": "2027-02-19",
+      "note": "Beasiswa penuh €1.400/bulan, sekitar 17 penerima; S1 teknik/sains dan bahasa Inggris B2 (TOEFL Home Edition tidak diterima). Cocok karena computer vision dan deep learning dekat dengan skripsi RT-DETRv2.",
+      "found": "2026-12-16"
+    },
+    {
+      "title": "TaiwanICDF Scholarship 2027 (S2)",
+      "org": "TaiwanICDF",
+      "cat": "beasiswa",
+      "url": "https://www.icdf.org.tw/wSite/np?ctNode=31561&mp=2",
+      "deadline": "2027-03-15",
+      "note": "Dibuka 1 Desember 2026 - 15 Maret 2027, WNI boleh S2; beasiswa penuh. Daftar dua kali: ke TaiwanICDF dan ke kampus. Pilihan cocok: S2 Artificial Intelligence and Innovative Applications di NDHU; syarat bahasa Inggris mengikuti kampus.",
+      "found": "2026-12-16"
+    },
+    {
+      "title": "ODP Bank Mandiri 2027 (jalur IT: Data, Engineering, Product)",
+      "org": "Bank Mandiri",
+      "cat": "bumn",
+      "url": "https://jobs.talentics.id/pt-bank-mandiri-persero-tbk/officer-development-program-bank-mandiri-2027",
+      "deadline": "2027-07-31",
+      "note": "Tercatat tutup 31 Juli 2027 di portal Talentics, tetapi halaman Mandiri Career masih menulis ODP \"closed\"; cek tombol daftar. Menurut media: S1 IPK min. 3,00, usia maks. 25, belum menikah; jalur IT cocok untuk latar AI/software.",
+      "found": "2026-12-16"
     }
   ]
 }
