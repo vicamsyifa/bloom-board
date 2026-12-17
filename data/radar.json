@@ -1,6 +1,15 @@
 {
-  "updated": "2026-12-16 12:38",
+  "updated": "2026-12-17 18:55",
   "items": [
+    {
+      "title": "BNI ODP Transaction Banking",
+      "org": "Bank Negara Indonesia (BNI)",
+      "cat": "bumn",
+      "url": "https://www.kalibrr.com/c/pt-bank-negara-indonesia-persero-tbk/jobs/262080/officer-development-program-odp-transaction-banking",
+      "deadline": "2026-12-24",
+      "note": "S1 bidang relevan, IPK min. 3,00, usia maks. 26, belum menikah, TOEFL min. 450 atau TOEIC 400 dengan sertifikat resmi (bukan prediksi). IPK 3,56 memenuhi; daftar hanya kalau sertifikatnya sudah ada.",
+      "found": "2026-12-17"
+    },
     {
       "title": "DBC Group Management Trainee (MT) 2027",
       "org": "DBC Group",
@@ -11,12 +20,21 @@
       "found": "2026-12-11"
     },
     {
+      "title": "SAIGE Residential Fellowship 2027 (riset AI safety, Jerman)",
+      "org": "Safe AI Germany",
+      "cat": "lomba",
+      "url": "https://safeaigermany.org/programmes/residential-fellowship/",
+      "deadline": "2027-01-03",
+      "note": "Penuh waktu di Tübingen/Berlin, 15 Maret - 6 Juni 2027, €3.000/bulan, gratis; tutup 23.59 waktu Jerman. Cocok untuk latar PyTorch, tetapi visa tidak disponsori, jadi pastikan dulu bisa mengurus izin tinggal sendiri.",
+      "found": "2026-12-17"
+    },
+    {
       "title": "BCA Management Development Program (MDP)",
       "org": "BCA",
       "cat": "mt",
       "url": "https://bca.id/mtbca2027-1",
       "deadline": "2027-01-08",
-      "note": "Batch Januari 2027 dibuka 4 Desember 2026 - 8 Januari 2027 (halaman resmi BCA Karir). Menurut media: S1 IPK min. 3,00 dan usia maks. 24 tahun; terbuka untuk fresh graduate, IPK 3,56 memenuhi.",
+      "note": "Batch Januari 2027 dibuka 4 Desember 2026 - 8 Januari 2027 untuk mahasiswa akhir dan fresh graduate (halaman resmi BCA Karir; tidak ada jalur IT). Menurut media: S1 IPK min. 3,00 dan usia maks. 24 tahun; IPK 3,56 memenuhi.",
       "found": "2026-12-16"
     },
     {
@@ -47,6 +65,24 @@
       "found": "2026-12-16"
     },
     {
+      "title": "Talent Pool Hutama Karya 2026",
+      "org": "PT Hutama Karya (Persero)",
+      "cat": "bumn",
+      "url": "https://careers.its.ac.id/lowongan/3B1549B1-8B87-45C3-9B3C-98F92FA666A9",
+      "deadline": "2027-01-14",
+      "note": "D3-S2, IPK min. 2,75, fresh graduate boleh; pelamar non-ITS memakai tautan di teks lowongan. Ini kumpulan profil, bukan posisi pasti; Robotika tidak disebut, tetapi jurusan lain yang relevan diterima.",
+      "found": "2026-12-17"
+    },
+    {
+      "title": "Mandiri Tunas Finance AR Future Leaders Batch 1 (MT)",
+      "org": "Mandiri Tunas Finance",
+      "cat": "mt",
+      "url": "https://careers.mtf.co.id/jobs/6583",
+      "deadline": "2027-01-14",
+      "note": "S1/S2 semua jurusan, fresh graduate, IPK min. 3,00, siap ditempatkan di seluruh Indonesia dan belum menikah selama program. Syarat terpenuhi, tetapi bidangnya penagihan piutang, bukan teknik; jadikan cadangan jalur MT.",
+      "found": "2026-12-17"
+    },
+    {
       "title": "Stipendium Hungaricum 2027/2028",
       "org": "Tempus Public Foundation (Pemerintah Hungaria)",
       "cat": "beasiswa",
@@ -54,6 +90,15 @@
       "deadline": "2027-01-15",
       "note": "Call resmi 2027/28: tenggat aplikasi daring 15 Januari 2027 pukul 14.00 CET, lalu wajib dinominasikan mitra pengirim (Kemdiktisaintek) sampai akhir Februari 2027. Pilih S2 bidang AI/robotika/mekatronika; latar computer vision dan IPK 3,56 mendukung, siapkan skor bahasa Inggris.",
       "found": "2026-12-15"
+    },
+    {
+      "title": "AISS Erasmus Mundus (AI for Sustainable Societies) 2027-2029",
+      "org": "Konsorsium AISS",
+      "cat": "beasiswa",
+      "url": "https://www.aissprogram.eu/application-procedure/",
+      "deadline": "2027-02-02",
+      "note": "Dibuka 2 Desember 2026 - 2 Februari 2027 (disarankan sebelum 15 Januari); 10 beasiswa penuh €1.400/bulan. S1 relevan, IELTS 6,5 atau TOEFL iBT, plus portofolio dan video motivasi; cocok untuk latar AI dan pembuat konten.",
+      "found": "2026-12-17"
     },
     {
       "title": "MAIA Erasmus Mundus (Medical Imaging and Applications) 2027-2029",
@@ -65,6 +110,15 @@
       "found": "2026-12-16"
     },
     {
+      "title": "Sampoerna Kayoe Management Trainee 2027 - Manufacturing",
+      "org": "Sampoerna Kayoe",
+      "cat": "mt",
+      "url": "https://careers.its.ac.id/lowongan/D4E2BEDC-6348-42A9-A970-B8DC606D1FCA",
+      "deadline": "2027-02-28",
+      "note": "Pabrik di Jombang, fresh graduate teknik (Elektro, Fisika, Industri, Kimia, Mesin), Inggris aktif. Cocok dengan magang inspeksi dan proses di Yamaha; tanyakan ke careersinfo@its.ac.id apakah Robotika dan alumni non-ITS bisa melamar.",
+      "found": "2026-12-17"
+    },
+    {
       "title": "TaiwanICDF Scholarship 2027 (S2)",
       "org": "TaiwanICDF",
       "cat": "beasiswa",
@@ -74,13 +128,31 @@
       "found": "2026-12-16"
     },
     {
+      "title": "Australia Awards Scholarships intake 2028",
+      "org": "DFAT / Australia Awards Indonesia",
+      "cat": "beasiswa",
+      "url": "https://www.australiaawardsindonesia.org/content/31/12/important-dates?sub=true",
+      "deadline": "2027-04-28",
+      "note": "Jadwal resmi sudah terbit: 1 Februari - 28 April 2027 pukul 11.00 WIB, berkas terlambat tidak diterima. Beasiswa S2 di Australia; pakai waktu sekarang untuk skor IELTS/TOEFL.",
+      "found": "2026-12-17"
+    },
+    {
       "title": "ODP Bank Mandiri 2027 (jalur IT: Data, Engineering, Product)",
       "org": "Bank Mandiri",
       "cat": "bumn",
       "url": "https://jobs.talentics.id/pt-bank-mandiri-persero-tbk/officer-development-program-bank-mandiri-2027",
       "deadline": "2027-07-31",
-      "note": "Tercatat tutup 31 Juli 2027 di portal Talentics, tetapi halaman Mandiri Career masih menulis ODP \"closed\"; cek tombol daftar. Menurut media: S1 IPK min. 3,00, usia maks. 25, belum menikah; jalur IT cocok untuk latar AI/software.",
+      "note": "Portal Talentics mencatat tutup 31 Juli 2027, tetapi halaman karier resmi Mandiri per 17 Desember masih menulis ODP \"closed\"; cek tombol daftar. Menurut media: S1 IPK min. 3,00, usia maks. 25, belum menikah; jalur IT cocok untuk latar AI/software.",
       "found": "2026-12-16"
+    },
+    {
+      "title": "Hack-Nation Global AI Hackathon 8",
+      "org": "Hack-Nation",
+      "cat": "lomba",
+      "url": "https://hack-nation.ai/hackathon",
+      "deadline": "",
+      "note": "Lomba 24 jam pada 27-28 Februari 2027, gratis, bisa daring dari rumah, tim maks. 4 orang; pendaftaran diseleksi bergelombang dan tanggal tutupnya belum dicantumkan. Bagus untuk portofolio AI; status lulusan tidak disebut.",
+      "found": "2026-12-17"
     }
   ]
 }
