@@ -232,3 +232,15 @@ button.track{cursor:pointer}button.track:hover{transform:rotate(-1deg) translate
 .breath .bt{position:absolute;font-family:var(--serif);font-size:22px;color:var(--ink);background:rgba(255,253,249,.75);padding:2px 10px;border-radius:10px}
 @media(prefers-reduced-motion:reduce){.orb{transition:none}}
 @media(max-width:600px){.bal{grid-template-columns:1fr}}
+
+/* akun, tagihan, utang */
+.acc{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.acc b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.acc.tot{border-bottom:0;border-top:2px solid var(--ink);margin-top:4px;font-weight:600}
+.acc .neg,.neg{color:#b3261e}.pos{color:var(--ok)}
+.lnk{border:0;background:none;padding:0;text-align:left;cursor:pointer;font-weight:600;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.lnk:hover{text-decoration-color:var(--brick)}
+.tx .amt.tf{color:var(--skyInk)}
+@media (max-width:560px){.acc{grid-template-columns:minmax(0,1fr) auto}.acc>span.small{grid-column:1/-1;grid-row:2}}
+.stats.money{grid-template-columns:repeat(auto-fit,minmax(12em,1fr))}.stats.money .stat b{font-size:clamp(22px,2.3vw,28px)}
+.acc>span:empty{display:none}

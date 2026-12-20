@@ -66,7 +66,7 @@ const HOW = {
 const KEY = 'bloom.v2';
 const blank = () => ({
   settings: { u: 0, name: 'Vica', wake: '05:30', sleep: '22:00', start: today(), apTarget: 3, height: 0, goalKg: 0, course: '', coursePct: 0, courseEnd: '', toefl: TOEFL_URL, apTotal: 100, apDeadline: '2026-12-31', radarSeen: '', },
-  habits: {}, log: {}, apps: {}, wish: {}, opps: {}, checked: {}, tx: {}, budget: { u: 0, cats: {}, save: 0 }, goals: {}, body: {}, compass: {}, paths: {}, exps: {}, reviews: {}, reads: {}
+  habits: {}, log: {}, apps: {}, wish: {}, opps: {}, checked: {}, tx: {}, budget: { u: 0, cats: {}, save: 0 }, goals: {}, body: {}, compass: {}, paths: {}, exps: {}, reviews: {}, reads: {}, acc: {}, debts: {}, bills: {}
 });
 let S = null;
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { }
@@ -252,7 +252,7 @@ function todayCounters(d) {
     <div class="stat"><b>${sentOn(d)}/${dailyTarget()}</b><span>lamaran hari ini</span></div>
     <div class="stat"><b>${sent}</b><span>lamaran minggu ini</span></div>
     <div class="stat"><b>${rp(out).replace('Rp ', 'Rp ')}</b><span>keluar bulan ini</span></div></div>
-    ${fu ? `<p class="tip mt"><a href="#lamaran" data-a="apf" data-v="follow">${fu} lamaran sudah 7+ hari tanpa kabar. Saatnya follow-up →</a></p>` : ''}${wishes().length ? `<p class="tip warn mt"><a href="#lamaran">${wishes().length} lowongan menunggu dicoba →</a></p>` : ''}${radarNew() ? `<p class="tip ok mt"><a href="#peluang">${radarNew()} peluang baru di Radar →</a></p>` : ''}</div>`;
+    ${fu ? `<p class="tip mt"><a href="#lamaran" data-a="apf" data-v="follow">${fu} lamaran sudah 7+ hari tanpa kabar. Saatnya follow-up →</a></p>` : ''}${wishes().length ? `<p class="tip warn mt"><a href="#lamaran">${wishes().length} lowongan menunggu dicoba →</a></p>` : ''}${radarNew() ? `<p class="tip ok mt"><a href="#peluang">${radarNew()} peluang baru di Radar →</a></p>` : ''}${billAlerts(d).map(({ b, n }) => `<p class="tip warn mt"><a href="#uang">Tagihan ${esc(b.name)} ${rp(b.a)} ${n < 0 ? 'sudah lewat' : n === 0 ? 'jatuh tempo hari ini' : n + ' hari lagi'} →</a></p>`).join('')}</div>`;
 }
 function deadlineCard() {
   const t = today();
@@ -751,9 +751,145 @@ function oppModal(id, pre) {
 }
 
 /* ---------- UANG ---------- */
-const OUTC = ['Makan & minum', 'Transport', 'Pulsa & internet', 'Kebutuhan rumah', 'Skincare & bodycare', 'Lamaran & belajar', 'Kesehatan', 'Jajan & hiburan', 'Keluarga & sedekah', 'Cicilan / utang', 'Lainnya'];
+const OUTC = ['Makan & minum', 'Transport', 'Pulsa & internet', 'Kebutuhan rumah', 'Skincare & bodycare', 'Lamaran & belajar', 'Kesehatan', 'Jajan & hiburan', 'Keluarga & sedekah', 'Cicilan / utang', 'Biaya admin & transfer', 'Lainnya'];
 const INC = ['Azkie English', 'PetunjukKU', 'Freelance', 'Uang saku / keluarga', 'Lainnya'];
 const parseAmt = s => { s = String(s || '').toLowerCase().replace(/\s/g, '').replace(/rp/g, ''); let m = 1; if (/(jt|juta)$/.test(s)) { m = 1e6; s = s.replace(/(jt|juta)$/, ''); } else if (/(rb|ribu|k)$/.test(s)) { m = 1e3; s = s.replace(/(rb|ribu|k)$/, ''); } s = m > 1 ? s.replace(',', '.') : s.replace(/[.,]/g, ''); return Math.round(parseFloat(s) * m) || 0; };
+/* ---------- akun, saldo, tagihan, utang-piutang ---------- */
+// Jenis transaksi di S.tx: in (pemasukan), out (pengeluaran), tf (pindah saldo antar-akun),
+// adj (penyesuaian saldo, bertanda), debt (uang utang/piutang masuk-keluar akun, bertanda).
+// Hanya in & out yang dihitung sebagai pemasukan/pengeluaran; tf, adj, debt hanya menggeser saldo akun.
+const AKIND = [['tunai', 'Tunai / dompet'], ['bank', 'Rekening bank'], ['ewallet', 'E-wallet'], ['tabungan', 'Tabungan'], ['investasi', 'Investasi / emas'], ['lain', 'Lainnya']];
+const LIQ = ['tunai', 'bank', 'ewallet'];
+const akName = k => (AKIND.find(x => x[0] === k) || AKIND[5])[1];
+const accs = () => live(S.acc).map(([id, a]) => Object.assign({ id }, a)).sort((a, b) => AKIND.findIndex(k => k[0] === a.kind) - AKIND.findIndex(k => k[0] === b.kind) || String(a.name).localeCompare(b.name));
+const accLabel = id => { const a = S.acc[id]; return a && !a.del ? a.name : ''; };
+function txEff(x, id) {
+  if (x.t === 'in') return x.acc === id ? x.a : 0;
+  if (x.t === 'out') return x.acc === id ? -x.a : 0;
+  if (x.t === 'adj' || x.t === 'debt') return x.acc === id ? x.a : 0;
+  if (x.t === 'tf') return (x.to === id ? x.a : 0) - (x.from === id ? x.a : 0);
+  return 0;
+}
+// saldo = saldo awal + semua transaksi akun ini sejak tanggal saldo awal
+function balance(id) { const a = S.acc[id]; if (!a || a.del) return 0; return live(S.tx).reduce((s, [, x]) => s + (x.d >= (a.since || '') ? txEff(x, id) : 0), +a.start || 0); }
+const accOpts = (sel, blankLabel) => `${blankLabel ? `<option value="">${blankLabel}</option>` : ''}${accs().map(a => `<option value="${a.id}" ${a.id === sel ? 'selected' : ''}>${esc(a.name)} · ${rp(balance(a.id)).replace('Rp ', '')}</option>`).join('')}`;
+const accSel = (name, sel) => accs().length ? `<label class="f">${name === 'acc' ? 'Dari / ke akun' : 'Akun'}<select name="${name}">${accOpts(sel ?? S.settings.lastAcc, '(tanpa akun)')}</select></label>` : '';
+const debts = () => live(S.debts).map(([id, x]) => Object.assign({ id }, x));
+const debtLeft = x => Math.max(0, (x.a || 0) - (x.paid || 0));
+const bills = () => live(S.bills).map(([id, x]) => Object.assign({ id }, x)).sort((a, b) => (a.day || 0) - (b.day || 0));
+function billDue(b, mo) { const [y, m] = mo.split('-').map(Number), dim = new Date(y, m, 0).getDate(); return `${mo}-${pad(Math.min(dim, Math.max(1, +b.day || 1)))}`; }
+const billPaid = (b, mo) => !!(b.paid || {})[mo];
+function newTx(o) { const id = uid(); S.tx[id] = stamp(o); if (o.acc && (o.t === 'in' || o.t === 'out')) setS('lastAcc', o.acc); return id; }
+
+function accModal(id) {
+  const a = id ? S.acc[id] : { name: '', kind: 'ewallet', start: 0, since: today() };
+  const bal = id ? balance(id) : 0;
+  modal(`<h2>${id ? 'Ubah akun' : 'Tambah akun'}</h2><p class="small mute">Satu akun untuk setiap tempat uangmu berada: dompet, rekening, GoPay, OVO, DANA, ShopeePay, tabungan, emas.</p>
+  <form id="fAcc" class="form mt"><label class="f">Nama<input type="text" name="name" value="${esc(a.name)}" required autofocus placeholder="misal: GoPay, BCA, Celengan"></label>
+  <label class="f">Jenis<select name="kind">${AKIND.map(([k, n]) => `<option value="${k}" ${k === a.kind ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+  ${id ? `<p class="small full">Saldo sekarang menurut catatan: <b>${rp(bal)}</b>. Kalau berbeda dengan aplikasinya, pakai tombol <b>Cocokkan saldo</b>.</p>`
+      : `<label class="f">Saldo sekarang<span class="h">Lihat di aplikasi bank / e-wallet</span><input type="text" name="start" inputmode="decimal" placeholder="0"></label><label class="f">Per tanggal<input type="date" name="since" value="${today()}"></label>`}
+  <label class="f full">Catatan<input type="text" name="n" value="${esc(a.n || '')}" placeholder="misal: untuk belanja harian"></label>
+  <div class="full row"><button class="btn pri">Simpan</button>${id ? `<button type="button" class="btn ghost" data-a="delAcc" data-id="${id}">Hapus akun</button>` : ''}</div></form>`);
+  $('#fAcc').onsubmit = e => {
+    e.preventDefault(); const f = new FormData(e.target);
+    const o = Object.assign({}, a, { name: f.get('name').trim(), kind: f.get('kind'), n: (f.get('n') || '').trim() });
+    if (!id) { o.start = parseAmt(f.get('start')); o.since = f.get('since') || today(); o.recon = today(); }
+    S.acc[id || uid()] = stamp(o); save(); closeModal(); toast(id ? 'Akun diperbarui' : 'Akun ditambahkan'); render();
+  };
+}
+function tfModal(pre = {}) {
+  const as = accs(); if (as.length < 2) return toast('Tambahkan minimal 2 akun dulu');
+  modal(`<h2>Pindah saldo</h2><p class="small mute">Top up e-wallet, tarik tunai, setor ke tabungan. Ini bukan pengeluaran, hanya pindah tempat.</p>
+  <form id="fTf" class="form mt"><label class="f">Dari<select name="from">${accOpts(pre.from || as[0].id)}</select></label><label class="f">Ke<select name="to">${accOpts(pre.to || as[1].id)}</select></label>
+  <label class="f">Jumlah<input type="text" name="a" required autofocus inputmode="decimal" placeholder="100rb"></label><label class="f">Biaya admin<span class="h">Dicatat sebagai pengeluaran</span><input type="text" name="fee" inputmode="decimal" placeholder="0"></label>
+  <label class="f">Tanggal<input type="date" name="d" value="${today()}"></label><label class="f">Catatan<input type="text" name="n" placeholder="misal: top up"></label>
+  <div class="full"><button class="btn pri">Pindahkan</button></div></form>`);
+  $('#fTf').onsubmit = e => {
+    e.preventDefault(); const f = new FormData(e.target), a = parseAmt(f.get('a')), fee = parseAmt(f.get('fee')), from = f.get('from'), to = f.get('to'), d = f.get('d') || today();
+    if (!a) return toast('Jumlahnya belum terbaca'); if (from === to) return toast('Akun asal dan tujuan sama');
+    newTx({ t: 'tf', a, from, to, d, n: (f.get('n') || '').trim(), c: 'Pindah saldo' });
+    if (fee) newTx({ t: 'out', a: fee, c: 'Biaya admin & transfer', acc: from, d, n: `${accLabel(from)} → ${accLabel(to)}` });
+    save(); closeModal(); toast(`${rp(a)} pindah ke ${accLabel(to)}`); render();
+  };
+}
+function reconModal() {
+  const as = accs(); if (!as.length) return accModal();
+  modal(`<h2>Cocokkan saldo</h2><p class="small mute">Buka aplikasi bank dan e-wallet, lalu tulis saldo yang tertera. Selisihnya dicatat sebagai penyesuaian (bukan pengeluaran), jadi catatanmu kembali sama dengan kenyataan. Kosongkan yang tidak dicek.</p>
+  <form id="fRc" class="form mt">${as.map(a => `<label class="f">${esc(a.name)}<span class="h">Catatan: ${rp(balance(a.id))}${a.recon ? ' · dicek ' + fmtShort(a.recon) : ''}</span><input type="text" name="${a.id}" inputmode="decimal" placeholder="${(Math.round(balance(a.id))).toLocaleString('id-ID')}"></label>`).join('')}
+  <div class="full"><button class="btn pri">Simpan</button></div></form>`);
+  $('#fRc').onsubmit = e => {
+    e.preventDefault(); const f = new FormData(e.target); let n = 0, diffs = [];
+    as.forEach(a => {
+      const raw = String(f.get(a.id) || '').trim(); if (!raw) return;
+      const real = /^0+$/.test(raw.replace(/\D/g, '')) ? 0 : parseAmt(raw), diff = real - balance(a.id);
+      if (diff) { newTx({ t: 'adj', a: diff, acc: a.id, d: today(), c: 'Penyesuaian saldo', n: diff > 0 ? 'Saldo nyata lebih besar' : 'Ada yang belum tercatat' }); diffs.push(diff); }
+      S.acc[a.id].recon = today(); stamp(S.acc[a.id]); n++;
+    });
+    save(); closeModal();
+    const miss = diffs.filter(d => d < 0).reduce((s, d) => s - d, 0);
+    toast(!n ? 'Tidak ada yang diubah' : miss ? `${n} akun dicocokkan. ${rp(miss)} keluar tanpa catatan` : `${n} akun dicocokkan`); render();
+  };
+}
+function billModal(id) {
+  const b = id ? S.bills[id] : { name: '', a: 0, day: 1, c: 'Pulsa & internet', acc: '' };
+  modal(`<h2>${id ? 'Ubah tagihan' : 'Tagihan rutin'}</h2><p class="small mute">Pengeluaran yang datang tiap bulan: kos, listrik, paket data, langganan, cicilan, BPJS, iuran.</p>
+  <form id="fBill" class="form mt"><label class="f full">Nama<input type="text" name="name" value="${esc(b.name)}" required autofocus placeholder="misal: Paket data, Spotify, Kos"></label>
+  <label class="f">Jumlah per bulan<input type="text" name="a" inputmode="decimal" value="${b.a ? b.a.toLocaleString('id-ID') : ''}" required></label>
+  <label class="f">Jatuh tempo tanggal<input type="number" name="day" min="1" max="31" value="${b.day || 1}"></label>
+  <label class="f">Kategori<select name="c">${OUTC.map(c => `<option ${c === b.c ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
+  ${accs().length ? `<label class="f">Biasanya dibayar dari<select name="acc">${accOpts(b.acc, '(pilih saat bayar)')}</select></label>` : ''}
+  <div class="full row"><button class="btn pri">Simpan</button>${id ? `<button type="button" class="btn ghost" data-a="delBill" data-id="${id}">Hapus</button>` : ''}</div></form>`);
+  $('#fBill').onsubmit = e => {
+    e.preventDefault(); const f = new FormData(e.target);
+    S.bills[id || uid()] = stamp(Object.assign({}, b, { name: f.get('name').trim(), a: parseAmt(f.get('a')), day: Math.min(31, Math.max(1, +f.get('day') || 1)), c: f.get('c'), acc: f.get('acc') || '' }));
+    save(); closeModal(); render();
+  };
+}
+function payBillModal(id) {
+  const b = S.bills[id], mo = today().slice(0, 7);
+  modal(`<h2>Bayar ${esc(b.name)}</h2><form id="fPay" class="form mt"><label class="f">Jumlah<input type="text" name="a" inputmode="decimal" value="${(b.a || 0).toLocaleString('id-ID')}" required></label>
+  ${accSel('acc', b.acc || S.settings.lastAcc)}<label class="f">Tanggal<input type="date" name="d" value="${today()}"></label>
+  <div class="full"><button class="btn pri">Sudah dibayar</button></div></form>`);
+  $('#fPay').onsubmit = e => {
+    e.preventDefault(); const f = new FormData(e.target), a = parseAmt(f.get('a')); if (!a) return toast('Jumlahnya belum terbaca');
+    const tid = newTx({ t: 'out', a, c: b.c, acc: f.get('acc') || '', d: f.get('d') || today(), n: b.name });
+    b.paid = Object.assign({}, b.paid, { [mo]: tid }); stamp(b); save(); closeModal(); toast(b.name + ' lunas bulan ini'); render();
+  };
+}
+function debtModal(id) {
+  const x = id ? S.debts[id] : { dir: 'utang', who: '', a: 0, paid: 0, due: '', n: '' };
+  modal(`<h2>${id ? 'Ubah catatan' : 'Utang / piutang'}</h2><form id="fDebt" class="form mt">
+  <label class="f">Jenis<select name="dir"><option value="utang" ${x.dir === 'utang' ? 'selected' : ''}>Aku berutang ke…</option><option value="piutang" ${x.dir === 'piutang' ? 'selected' : ''}>Orang berutang ke aku</option></select></label>
+  <label class="f">Nama orang / pihak<input type="text" name="who" value="${esc(x.who)}" required></label>
+  <label class="f">Jumlah<input type="text" name="a" inputmode="decimal" value="${x.a ? x.a.toLocaleString('id-ID') : ''}" required></label>
+  <label class="f">Janji lunas<input type="date" name="due" value="${esc(x.due || '')}"></label>
+  ${!id && accs().length ? `<label class="f">Uangnya ${'masuk ke / keluar dari'}<span class="h">Kosongkan kalau tidak lewat akunmu</span><select name="acc">${accOpts('', '(tidak lewat akun)')}</select></label>` : ''}
+  <label class="f full">Catatan<input type="text" name="n" value="${esc(x.n || '')}" placeholder="untuk apa"></label>
+  <div class="full row"><button class="btn pri">Simpan</button>${id ? `<button type="button" class="btn ghost" data-a="delDebt" data-id="${id}">Hapus</button>` : ''}</div></form>`);
+  $('#fDebt').onsubmit = e => {
+    e.preventDefault(); const f = new FormData(e.target), o = Object.assign({}, x, { dir: f.get('dir'), who: f.get('who').trim(), a: parseAmt(f.get('a')), due: f.get('due') || '', n: (f.get('n') || '').trim() });
+    if (!o.a) return toast('Jumlahnya belum terbaca');
+    if (!id) { o.d = today(); o.paid = 0; const acc = f.get('acc'); if (acc) newTx({ t: 'debt', a: o.dir === 'utang' ? o.a : -o.a, acc, d: today(), c: o.dir === 'utang' ? 'Pinjam uang' : 'Meminjamkan uang', n: o.who }); }
+    S.debts[id || uid()] = stamp(o); save(); closeModal(); render();
+  };
+}
+function debtPayModal(id) {
+  const x = S.debts[id], left = debtLeft(x), ut = x.dir === 'utang';
+  modal(`<h2>${ut ? 'Bayar utang ke' : 'Terima pembayaran dari'} ${esc(x.who)}</h2><p class="small mute">Sisa ${rp(left)}.</p><form id="fDp" class="form mt">
+  <label class="f">Jumlah<input type="text" name="a" inputmode="decimal" value="${left.toLocaleString('id-ID')}" required autofocus></label>${accSel('acc')}
+  <div class="full"><button class="btn pri">Catat</button></div></form>`);
+  $('#fDp').onsubmit = e => {
+    e.preventDefault(); const f = new FormData(e.target), a = Math.min(left, parseAmt(f.get('a'))); if (!a) return toast('Jumlahnya belum terbaca');
+    const acc = f.get('acc'); if (acc) newTx({ t: 'debt', a: ut ? -a : a, acc, d: today(), c: ut ? 'Bayar utang' : 'Piutang kembali', n: x.who });
+    x.paid = (x.paid || 0) + a; if (debtLeft(x) <= 0) x.done = today(); stamp(x); save(); closeModal(); toast(debtLeft(x) <= 0 ? 'Lunas!' : `Sisa ${rp(debtLeft(x))}`); render();
+  };
+}
+function billAlerts(t = today()) {
+  const mo = t.slice(0, 7);
+  return bills().filter(b => !billPaid(b, mo)).map(b => ({ b, n: diffDays(t, billDue(b, mo)) })).filter(x => x.n <= 3);
+}
+
 R.uang = () => {
   const mo = tab.mo || today().slice(0, 7), t = today();
   const [y, m] = mo.split('-').map(Number), dim = new Date(y, m, 0).getDate();
@@ -761,45 +897,87 @@ R.uang = () => {
   const inn = txs.filter(x => x.t === 'in').reduce((s, x) => s + x.a, 0), out = txs.filter(x => x.t === 'out').reduce((s, x) => s + x.a, 0);
   const bc = S.budget.cats || {}, byc = {}; txs.filter(x => x.t === 'out').forEach(x => byc[x.c] = (byc[x.c] || 0) + x.a);
   const cur = mo === t.slice(0, 7), dayN = cur ? parseYmd(t).getDate() : dim, left = cur ? dim - dayN + 1 : 0;
+  const as = accs(), bal = Object.fromEntries(as.map(a => [a.id, balance(a.id)]));
+  const total = as.reduce((s, a) => s + bal[a.id], 0), liquid = as.filter(a => LIQ.includes(a.kind)).reduce((s, a) => s + bal[a.id], 0);
+  const ds = debts().filter(x => debtLeft(x) > 0), owe = ds.filter(x => x.dir === 'utang').reduce((s, x) => s + debtLeft(x), 0), owed = ds.filter(x => x.dir === 'piutang').reduce((s, x) => s + debtLeft(x), 0);
+  const bl = bills(), unpaid = cur ? bl.filter(b => !billPaid(b, mo)) : [], unpaidSum = unpaid.reduce((s, b) => s + (b.a || 0), 0);
   const tips = [];
   const totalB = Object.values(bc).reduce((s, v) => s + (+v || 0), 0);
   if (cur) {
-    const base = inn || totalB;
-    if (base) { const safe = (base - out - (+S.budget.save || 0)) / Math.max(1, left); tips.push([safe > 0 ? 'ok' : 'warn', `Sisa aman dipakai: <b>${rp(Math.max(0, safe))}/hari</b> sampai akhir bulan (${inn ? 'pemasukan' : 'total anggaran'} − pengeluaran${S.budget.save ? ' − target tabungan' : ''}).`]); }
-    else tips.push(['', 'Catat pemasukan bulan ini (Azkie, PetunjukKU, dll) atau atur anggaran, supaya asisten bisa menghitung sisa aman per hari.']);
+    if (as.some(a => LIQ.includes(a.kind))) {
+      const safe = (liquid - unpaidSum - (+S.budget.save || 0)) / Math.max(1, left);
+      tips.push([safe > 0 ? 'ok' : 'warn', `Uang siap pakai (tunai, bank, e-wallet) ${rp(liquid)}${unpaidSum ? `, dikurangi tagihan belum dibayar ${rp(unpaidSum)}` : ''}${S.budget.save ? ' dan target tabungan' : ''}: aman dipakai <b>${rp(Math.max(0, safe))}/hari</b> sampai akhir bulan.`]);
+    } else {
+      const base = inn || totalB;
+      if (base) { const safe = (base - out - (+S.budget.save || 0)) / Math.max(1, left); tips.push([safe > 0 ? 'ok' : 'warn', `Sisa aman dipakai: <b>${rp(Math.max(0, safe))}/hari</b> sampai akhir bulan (${inn ? 'pemasukan' : 'total anggaran'} − pengeluaran${S.budget.save ? ' − target tabungan' : ''}).`]); }
+      else tips.push(['', 'Tambahkan akunmu (dompet, rekening, e-wallet) dengan saldonya sekarang, atau catat pemasukan bulan ini, supaya asisten bisa menghitung sisa aman per hari.']);
+    }
     if (out && dayN > 3) tips.push(['', `Rata-rata pengeluaranmu ${rp(out / dayN)}/hari. Kalau terus begini, akhir bulan totalnya sekitar <b>${rp(out / dayN * dim)}</b>.`]);
+    billAlerts(t).forEach(({ b, n }) => tips.push(['warn', `Tagihan <b>${esc(b.name)}</b> ${rp(b.a)} ${n < 0 ? `sudah lewat ${-n} hari` : n === 0 ? 'jatuh tempo hari ini' : `jatuh tempo ${n} hari lagi`}.`]));
+    ds.filter(x => x.due && x.due <= addDays(t, 7)).forEach(x => tips.push(['warn', `${x.dir === 'utang' ? 'Utang ke' : 'Piutang dari'} <b>${esc(x.who)}</b> ${rp(debtLeft(x))} ${x.due < t ? 'sudah lewat janji lunas' : 'dijanjikan lunas ' + fmtShort(x.due)}.`]));
+    const stale = as.filter(a => LIQ.includes(a.kind) && (!a.recon || diffDays(a.recon, t) >= 14));
+    if (stale.length) tips.push(['', `Saldo ${stale.map(a => esc(a.name)).join(', ')} belum dicocokkan 2 minggu. Tekan <b>Cocokkan saldo</b> supaya angka di sini tetap sama dengan aplikasinya.`]);
   }
   Object.entries(byc).forEach(([c, v]) => { if (bc[c] && v > bc[c]) tips.push(['warn', `Kategori <b>${esc(c)}</b> sudah ${pct(v, bc[c])}% dari anggaran.`]); else if (bc[c] && v > bc[c] * .8 && cur) tips.push(['warn', `<b>${esc(c)}</b> sudah ${pct(v, bc[c])}% anggaran, rem sedikit.`]); });
   const top = Object.entries(byc).sort((a, b) => b[1] - a[1])[0];
   if (top && out) tips.push(['', `Pengeluaran terbesar: <b>${esc(top[0])}</b> (${pct(top[1], out)}% dari total). Satu perubahan kecil di sini paling terasa.`]);
+  if (inn && cur) { const r = Math.round((inn - out) / inn * 100); tips.push([r >= 10 ? 'ok' : 'warn', `Bulan ini ${r >= 0 ? `${r}% pemasukan tersisa` : 'pengeluaran melebihi pemasukan'}. Patokan sehat: sisihkan minimal 10–20%.`]); }
+  const avgOut = (() => { const ms = [1, 2, 3].map(i => { const d = new Date(y, m - 1 - i, 1); return ymd(d).slice(0, 7); }); const v = ms.map(k => live(S.tx).filter(([, x]) => x.t === 'out' && x.d.startsWith(k)).reduce((s, [, x]) => s + x.a, 0)).filter(Boolean); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : out / Math.max(1, dayN) * dim; })();
+  if (as.length && avgOut) { const mo3 = liquid + as.filter(a => a.kind === 'tabungan').reduce((s, a) => s + bal[a.id], 0); tips.push([mo3 >= avgOut * 3 ? 'ok' : '', `Dana daruratmu setara <b>${(mo3 / avgOut).toFixed(1).replace('.', ',')} bulan</b> pengeluaran. Target aman: 3 bulan (${rp(avgOut * 3)}).`]); }
   const noLog = cur ? [...Array(Math.min(7, dayN))].map((_, i) => addDays(t, -i)).filter(d => !(S.log[d] || {}).noSpend && !live(S.tx).some(([, x]) => x.d === d)).length : 0;
   if (noLog >= 3) tips.push(['warn', `${noLog} dari 7 hari terakhir belum ada catatan. Catat walau kecil, atau tekan "Hari ini tidak belanja".`]);
   const goals = live(S.goals);
   const cats = [...new Set([...Object.keys(bc).filter(c => +bc[c]), ...Object.keys(byc)])];
+  const txRow = x => {
+    let label, amt, cls = x.t, sign;
+    if (x.t === 'tf') { label = `Pindah saldo: ${esc(accLabel(x.from) || '?')} → ${esc(accLabel(x.to) || '?')}`; sign = '⇄ '; cls = 'tf'; }
+    else if (x.t === 'adj' || x.t === 'debt') { label = `${esc(x.c)} · ${esc(accLabel(x.acc))}`; sign = x.a >= 0 ? '+' : '−'; cls = 'tf'; }
+    else { label = `${esc(x.c)}${x.acc && accLabel(x.acc) ? ` <span class="chip">${esc(accLabel(x.acc))}</span>` : ''}`; sign = x.t === 'in' ? '+' : '−'; }
+    amt = rp(Math.abs(x.a)).replace('Rp ', '');
+    return `<div class="tx"><span class="small mute">${fmtShort(x.d)}</span><span>${label}${x.n ? ` <span class="mute small">· ${esc(x.n)}</span>` : ''}</span><span class="amt ${cls}">${sign}${amt}</span><button class="x2" data-a="delTx" data-id="${x.id}" aria-label="Hapus">×</button></div>`;
+  };
+  const accCard = `<div class="card"><div class="row between"><h3>Dompet, rekening & e-wallet</h3><button class="btn sm ghost" data-a="accNew">+ Akun</button></div>
+    ${as.length ? `${AKIND.filter(([k]) => as.some(a => a.kind === k)).map(([k, n]) => `<div class="slot">${n}</div>${as.filter(a => a.kind === k).map(a => `<div class="acc"><button class="lnk" data-a="accEdit" data-id="${a.id}">${esc(a.name)}</button><span class="small mute">${a.recon ? 'dicek ' + fmtShort(a.recon) : ''}</span><b class="${bal[a.id] < 0 ? 'neg' : ''}">${rp(bal[a.id])}</b></div>`).join('')}`).join('')}
+    <div class="acc tot"><span>Total saldo</span><span></span><b>${rp(total)}</b></div>
+    <div class="row mt"><button class="btn sm pri" data-a="recon">Cocokkan saldo</button>${as.length > 1 ? '<button class="btn sm" data-a="tf">Pindah saldo / top up</button>' : ''}</div>`
+    : `<p class="small">Belum ada akun. Tambahkan setiap tempat uangmu berada (dompet, rekening, GoPay, OVO, DANA, ShopeePay, tabungan) dengan saldonya sekarang. Setelah itu setiap catatan pengeluaran/pemasukan otomatis menggeser saldonya.</p><div class="row mt"><button class="btn sm pri" data-a="accNew">+ Tambah akun pertama</button></div>`}</div>`;
+  const billCard = `<div class="card"><div class="row between"><h3>Tagihan rutin</h3><button class="btn sm ghost" data-a="billNew">+ Tagihan</button></div>
+    ${bl.length ? `<div class="mt">${bl.map(b => { const paid = billPaid(b, mo), n = diffDays(t, billDue(b, mo)); return `<div class="acc"><button class="lnk" data-a="billEdit" data-id="${b.id}">${esc(b.name)}</button><span class="small mute">tgl ${b.day} · ${rp(b.a).replace('Rp ', '')}</span>${paid ? '<span class="chip ok">Lunas</span>' : cur ? `<button class="btn sm ${n <= 3 ? 'pri' : 'ghost'}" data-a="billPay" data-id="${b.id}">${n < 0 ? 'Lewat · bayar' : n === 0 ? 'Hari ini · bayar' : 'Bayar'}</button>` : '<span class="chip">Belum</span>'}</div>`; }).join('')}</div>
+    <p class="small mute mt">Total ${rp(bl.reduce((s, b) => s + (b.a || 0), 0))}/bulan${cur && unpaidSum ? ` · belum dibayar ${rp(unpaidSum)}` : ''}.</p>`
+    : '<p class="small">Catat kos, listrik, paket data, langganan, cicilan, BPJS. Asisten mengingatkan 3 hari sebelum jatuh tempo, juga di halaman Hari ini.</p>'}</div>`;
+  const debtCard = `<div class="card lilac"><div class="row between"><h3>Utang & piutang</h3><button class="btn sm ghost" data-a="debtNew">+ Catat</button></div>
+    ${ds.length ? `<div class="mt">${ds.map(x => `<div class="acc"><button class="lnk" data-a="debtEdit" data-id="${x.id}">${x.dir === 'utang' ? 'Ke' : 'Dari'} ${esc(x.who)}</button><span class="small mute">${x.n ? esc(x.n) + ' · ' : ''}${x.due ? 'janji ' + fmtShort(x.due) : ''}</span><span class="row" style="gap:6px"><b class="${x.dir === 'utang' ? 'neg' : 'pos'}">${rp(debtLeft(x))}</b><button class="btn sm ghost" data-a="debtPay" data-id="${x.id}">${x.dir === 'utang' ? 'Bayar' : 'Terima'}</button></span></div>`).join('')}</div>
+    <p class="small mt">Aku berutang <b>${rp(owe)}</b> · orang berutang ke aku <b>${rp(owed)}</b>.</p>`
+    : '<p class="small">Pinjam ke teman, paylater, atau uang yang dipinjam orang. Tercatat supaya tidak lupa dan tidak canggung menagih.</p>'}</div>`;
   return `<section class="band"><div class="row between"><div><span class="eyebrow">Asisten keuangan</span><h1>Uang yang tercatat lebih mudah dijaga.</h1></div>
   <div class="row"><button class="btn sm ghost" data-a="mo" data-v="-1">‹</button><b>${parseYmd(mo + '-01').toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}</b><button class="btn sm ghost" data-a="mo" data-v="1">›</button></div></div>
+  <div class="card mt"><div class="stats money">${as.length ? `<div class="stat"><b>${rp(total - owe + owed)}</b><span>kekayaan bersih (saldo − utang + piutang)</span></div><div class="stat"><b>${rp(liquid)}</b><span>siap pakai</span></div>` : ''}<div class="stat"><b>${rp(inn)}</b><span>masuk bulan ini</span></div><div class="stat"><b>${rp(out)}</b><span>keluar bulan ini</span></div><div class="stat"><b>${rp(inn - out)}</b><span>selisih</span></div></div></div>
   <div class="grid2 mt"><div class="stack">
     <div class="card"><form id="fTx" class="form"><label class="f">Jenis<select name="t"><option value="out">Pengeluaran</option><option value="in">Pemasukan</option></select></label>
       <label class="f">Jumlah<span class="h">Boleh "25rb" atau "1,5jt"</span><input type="text" name="a" inputmode="decimal" required placeholder="25rb"></label>
       <label class="f">Kategori<select name="c" id="txC">${OUTC.map(c => `<option>${c}</option>`).join('')}</select></label>
+      ${accSel('acc')}
       <label class="f">Tanggal<input type="date" name="d" value="${cur ? t : mo + '-01'}"></label>
       <label class="f full">Catatan<input type="text" name="n" placeholder="misal: makan siang, bensin"></label>
       <div class="full row"><button class="btn pri">Catat</button><button type="button" class="btn ghost" data-a="noSpend">Hari ini tidak belanja</button></div></form></div>
-    <div class="card"><h3>Riwayat</h3>${txs.length ? txs.map(x => `<div class="tx"><span class="small mute">${fmtShort(x.d)}</span><span>${esc(x.c)}${x.n ? ` <span class="mute small">· ${esc(x.n)}</span>` : ''}</span><span class="amt ${x.t}">${x.t === 'in' ? '+' : '−'}${rp(x.a).replace('Rp ', '')}</span><button class="x2" data-a="delTx" data-id="${x.id}" aria-label="Hapus">×</button></div>`).join('') : '<p class="small mute">Belum ada catatan bulan ini.</p>'}</div>
+    ${accCard}
+    <div class="card"><h3>Riwayat</h3>${txs.length ? txs.map(txRow).join('') : '<p class="small mute">Belum ada catatan bulan ini.</p>'}</div>
   </div><div class="stack">
-    <div class="card"><div class="stats"><div class="stat"><b>${rp(inn)}</b><span>masuk</span></div><div class="stat"><b>${rp(out)}</b><span>keluar</span></div><div class="stat"><b>${rp(inn - out)}</b><span>selisih</span></div></div></div>
     <div class="card butter"><span class="eyebrow">Kata asisten</span><div class="stack mt">${tips.map(([c, h]) => `<p class="tip ${c}">${h}</p>`).join('') || '<p class="small">Mulai catat dulu, nanti asisten memberi saran dari datamu.</p>'}</div></div>
+    ${billCard}
+    ${debtCard}
     <div class="card"><div class="row between"><h3>Per kategori</h3><button class="btn sm ghost" data-a="budget">Atur anggaran</button></div><div class="bars mt">${cats.map(c => { const v = byc[c] || 0, b = +bc[c] || 0; return `<div class="bar"><span>${esc(c)}</span><div class="meter"><i class="${b && v > b ? 'over' : b ? 'ok' : ''}" style="width:${b ? Math.min(100, pct(v, b)) : out ? pct(v, out) : 0}%"></i></div><span class="v">${rp(v).replace('Rp ', '')}${b ? ' / ' + rp(b).replace('Rp ', '') : ''}</span></div>`; }).join('') || '<p class="small mute">Belum ada data.</p>'}</div></div>
     <div class="card mint"><div class="row between"><h3>Tabungan & tujuan</h3><button class="btn sm ghost" data-a="goal">+ Tujuan</button></div>
-      ${goals.length ? goals.map(([id, g]) => `<div class="mt"><div class="row between small"><b>${esc(g.name)}</b><span>${rp(g.saved)} / ${rp(g.target)}</span></div><div class="meter mt" style="margin-top:4px"><i class="ok" style="width:${Math.min(100, pct(g.saved, g.target))}%"></i></div><div class="row mt"><button class="btn sm" data-a="goalAdd" data-id="${id}">+ Tambah setoran</button><button class="btn sm ghost" data-a="goal" data-id="${id}">Ubah</button></div></div>`).join('') : '<p class="small">Mulai dari dana darurat: targetkan 3× pengeluaran bulanan, dicicil kecil tiap ada pemasukan.</p>'}</div>
-    <div class="card"><h3>Prinsip sederhana</h3><ul class="small"><li>Saat pemasukan datang, sisihkan tabungan dulu, baru belanja.</li><li>Tunda belanja non-penting 48 jam. Kalau masih ingin, baru beli.</li><li>Biaya mencari kerja (cetak, tes, transport interview) punya kategori sendiri: itu investasi, tapi tetap dibatasi.</li><li>Hindari pinjol dan "investasi" dengan imbal hasil pasti tinggi. Cek legalitas di situs OJK. Aplikasi ini mencatat dan menganalisis, bukan memberi saran investasi.</li></ul></div>
+      ${goals.length ? goals.map(([id, g]) => { const sv = goalSaved(g); return `<div class="mt"><div class="row between small"><b>${esc(g.name)}</b><span>${rp(sv)} / ${rp(g.target)}</span></div><div class="meter mt" style="margin-top:4px"><i class="ok" style="width:${Math.min(100, pct(sv, g.target))}%"></i></div><p class="small mute" style="margin:4px 0 0">${g.acc && accLabel(g.acc) ? `Otomatis dari saldo ${esc(accLabel(g.acc))}` : ''}${g.target > sv && g.by ? `${g.acc ? ' · ' : ''}perlu ${rp((g.target - sv) / Math.max(1, Math.ceil(diffDays(t, g.by) / 30)))}/bulan sampai ${fmtShort(g.by)}` : ''}</p><div class="row mt">${g.acc ? '' : `<button class="btn sm" data-a="goalAdd" data-id="${id}">+ Tambah setoran</button>`}<button class="btn sm ghost" data-a="goal" data-id="${id}">Ubah</button></div></div>`; }).join('') : '<p class="small">Mulai dari dana darurat: targetkan 3× pengeluaran bulanan, dicicil kecil tiap ada pemasukan.</p>'}</div>
+    <div class="card"><h3>Prinsip sederhana</h3><ul class="small"><li>Saat pemasukan datang, sisihkan tabungan dulu, baru belanja.</li><li>Cocokkan saldo seminggu sekali. Selisih kecil itu wajar; yang penting ketahuan.</li><li>Tunda belanja non-penting 48 jam. Kalau masih ingin, baru beli.</li><li>Biaya mencari kerja (cetak, tes, transport interview) punya kategori sendiri: itu investasi, tapi tetap dibatasi.</li><li>Hindari pinjol dan "investasi" dengan imbal hasil pasti tinggi. Cek legalitas di situs OJK. Aplikasi ini mencatat dan menganalisis, bukan memberi saran investasi.</li></ul></div>
   </div></div></section>`;
 };
 R.uang.after = () => {
   const f = $('#fTx'); if (!f) return;
   f.t.onchange = () => { $('#txC').innerHTML = (f.t.value === 'in' ? INC : OUTC).map(c => `<option>${c}</option>`).join(''); };
-  f.onsubmit = e => { e.preventDefault(); const a = parseAmt(f.a.value); if (!a) return toast('Jumlahnya belum terbaca'); S.tx[uid()] = stamp({ t: f.t.value, a, c: f.c.value, d: f.d.value || today(), n: f.n.value.trim() }); save(); toast(`${f.t.value === 'in' ? 'Pemasukan' : 'Pengeluaran'} ${rp(a)} tercatat`); render(); };
+  f.onsubmit = e => { e.preventDefault(); const a = parseAmt(f.a.value); if (!a) return toast('Jumlahnya belum terbaca'); newTx({ t: f.t.value, a, c: f.c.value, d: f.d.value || today(), n: f.n.value.trim(), acc: f.acc ? f.acc.value : '' }); save(); toast(`${f.t.value === 'in' ? 'Pemasukan' : 'Pengeluaran'} ${rp(a)} tercatat`); render(); };
 };
+const goalSaved = g => g.acc && S.acc[g.acc] && !S.acc[g.acc].del ? balance(g.acc) : g.saved || 0;
 function budgetModal() {
   const bc = S.budget.cats || {};
   modal(`<h2>Anggaran bulanan</h2><p class="small mute">Isi kira-kira saja dulu. Setelah sebulan mencatat, sesuaikan dengan angka nyata.</p><form id="fB" class="form mt">${OUTC.map(c => `<label class="f">${c}<input type="text" name="${esc(c)}" inputmode="numeric" value="${bc[c] ? bc[c].toLocaleString('id-ID') : ''}" placeholder="0"></label>`).join('')}
@@ -808,9 +986,11 @@ function budgetModal() {
 }
 function goalModal(id) {
   const g = id ? S.goals[id] : { name: 'Dana darurat', target: 0, saved: 0 };
-  modal(`<h2>${id ? 'Ubah tujuan' : 'Tujuan tabungan'}</h2><form id="fG" class="form mt"><label class="f full">Nama<input type="text" name="name" value="${esc(g.name)}" required></label><label class="f">Target<input type="text" name="target" value="${g.target ? g.target.toLocaleString('id-ID') : ''}" required></label><label class="f">Sudah terkumpul<input type="text" name="saved" value="${g.saved ? g.saved.toLocaleString('id-ID') : ''}"></label>
+  modal(`<h2>${id ? 'Ubah tujuan' : 'Tujuan tabungan'}</h2><form id="fG" class="form mt"><label class="f full">Nama<input type="text" name="name" value="${esc(g.name)}" required></label><label class="f">Target<input type="text" name="target" value="${g.target ? g.target.toLocaleString('id-ID') : ''}" required></label><label class="f">Sudah terkumpul<span class="h">Abaikan kalau memakai saldo akun</span><input type="text" name="saved" value="${g.saved ? g.saved.toLocaleString('id-ID') : ''}"></label>
+  <label class="f">Target tercapai<input type="date" name="by" value="${esc(g.by || '')}"></label>
+  ${accs().length ? `<label class="f">Hitung dari saldo akun<span class="h">Misalnya akun Tabungan atau Emas</span><select name="acc">${accOpts(g.acc || '', '(isi manual)')}</select></label>` : ''}
   <div class="full row"><button class="btn pri">Simpan</button>${id ? `<button type="button" class="btn ghost" data-a="delGoal" data-id="${id}">Hapus</button>` : ''}</div></form>`);
-  $('#fG').onsubmit = e => { e.preventDefault(); const f = new FormData(e.target); S.goals[id || uid()] = stamp({ name: f.get('name').trim(), target: parseAmt(f.get('target')), saved: parseAmt(f.get('saved')) }); save(); closeModal(); render(); };
+  $('#fG').onsubmit = e => { e.preventDefault(); const f = new FormData(e.target); S.goals[id || uid()] = stamp({ name: f.get('name').trim(), target: parseAmt(f.get('target')), saved: parseAmt(f.get('saved')), by: f.get('by') || '', acc: f.get('acc') || '' }); save(); closeModal(); render(); };
 }
 
 /* ---------- BADAN ---------- */
@@ -1051,8 +1231,8 @@ function quickModal() {
   <button class="btn" data-a="qOut">Pengeluaran</button><button class="btn" data-a="qIn">Pemasukan</button><button class="btn" data-a="wishNew">Lowongan mau dicoba</button><button class="btn" data-a="addApp">Lamaran terkirim</button><button class="btn" data-a="oppModal">Peluang</button><button class="btn" data-a="qWin">Kemenangan</button><button class="btn" data-a="weigh">Berat badan</button><button class="btn" data-a="addExtra" data-d="${today()}">Tugas hari ini</button></div>`);
 }
 function quickTx(t) {
-  modal(`<h2>${t === 'in' ? 'Pemasukan' : 'Pengeluaran'}</h2><form id="fQ" class="form mt"><label class="f">Jumlah<input type="text" name="a" required autofocus placeholder="25rb"></label><label class="f">Kategori<select name="c">${(t === 'in' ? INC : OUTC).map(c => `<option>${c}</option>`).join('')}</select></label><label class="f full">Catatan<input type="text" name="n"></label><div class="full"><button class="btn pri">Catat</button></div></form>`);
-  $('#fQ').onsubmit = e => { e.preventDefault(); const f = new FormData(e.target), a = parseAmt(f.get('a')); if (!a) return toast('Jumlahnya belum terbaca'); S.tx[uid()] = stamp({ t, a, c: f.get('c'), d: today(), n: f.get('n').trim() }); save(); closeModal(); toast(rp(a) + ' tercatat'); render(); };
+  modal(`<h2>${t === 'in' ? 'Pemasukan' : 'Pengeluaran'}</h2><form id="fQ" class="form mt"><label class="f">Jumlah<input type="text" name="a" required autofocus placeholder="25rb"></label><label class="f">Kategori<select name="c">${(t === 'in' ? INC : OUTC).map(c => `<option>${c}</option>`).join('')}</select></label>${accSel('acc')}<label class="f full">Catatan<input type="text" name="n"></label><div class="full"><button class="btn pri">Catat</button></div></form>`);
+  $('#fQ').onsubmit = e => { e.preventDefault(); const f = new FormData(e.target), a = parseAmt(f.get('a')); if (!a) return toast('Jumlahnya belum terbaca'); newTx({ t, a, c: f.get('c'), d: today(), n: f.get('n').trim(), acc: f.get('acc') || '' }); save(); closeModal(); toast(rp(a) + ' tercatat'); render(); };
 }
 function quickWin() {
   modal(`<h2>Kemenangan kecil</h2><form id="fQw" class="mt stack"><input type="text" name="w" required autofocus placeholder="Apa yang barusan berhasil?"><button class="btn pri">Simpan</button></form>`);
@@ -1098,7 +1278,13 @@ const A = {
   tryCuan: el => { const c = B.cuan[+el.dataset.i]; expModal(null, { what: c.test || c.name, path: c.name }); },
   mo: el => { const [y, m] = (tab.mo || today().slice(0, 7)).split('-').map(Number); const d = new Date(y, m - 1 + +el.dataset.v, 1); tab.mo = ymd(d).slice(0, 7); render(); },
   noSpend: () => { const L = dayLog(today()); L.noSpend = true; stamp(L); save(); toast('Hari tanpa belanja tercatat. Keren.'); render(); },
-  delTx: el => { S.tx[el.dataset.id] = stamp({ del: true }); save(); render(); },
+  delTx: el => { const id = el.dataset.id; S.tx[id] = stamp({ del: true }); live(S.bills).forEach(([, b]) => { const k = Object.keys(b.paid || {}).find(m => b.paid[m] === id); if (k) { b.paid = Object.assign({}, b.paid); delete b.paid[k]; stamp(b); } }); save(); render(); },
+  accNew: () => accModal(), accEdit: el => accModal(el.dataset.id), recon: () => reconModal(), tf: () => tfModal(),
+  delAcc: el => { if (!confirm('Hapus akun ini? Catatan transaksinya tetap ada.')) return; S.acc[el.dataset.id] = stamp(Object.assign({}, S.acc[el.dataset.id], { del: true })); save(); closeModal(); render(); },
+  billNew: () => billModal(), billEdit: el => billModal(el.dataset.id), billPay: el => payBillModal(el.dataset.id),
+  delBill: el => { S.bills[el.dataset.id] = stamp({ del: true }); save(); closeModal(); render(); },
+  debtNew: () => debtModal(), debtEdit: el => debtModal(el.dataset.id), debtPay: el => debtPayModal(el.dataset.id),
+  delDebt: el => { if (!confirm('Hapus catatan ini?')) return; S.debts[el.dataset.id] = stamp({ del: true }); save(); closeModal(); render(); },
   budget: () => budgetModal(), goal: el => goalModal(el.dataset.id),
   goalAdd: el => { const g = S.goals[el.dataset.id], v = parseAmt(prompt('Tambah berapa? (misal 50rb)') || ''); if (!v) return; g.saved = (g.saved || 0) + v; stamp(g); save(); toast(rp(v) + ' masuk ke ' + g.name); render(); },
   delGoal: el => { S.goals[el.dataset.id] = stamp({ del: true }); save(); closeModal(); render(); },
