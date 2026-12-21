@@ -192,8 +192,12 @@ function blockRow(h, d, isNow) {
   return `<li class="blk ${v === 1 ? 'done' : v ? 'mini done' : ''} ${isNow ? 'now' : ''}">
     <span class="tm">${h.time || '—'}</span>
     <button class="ck" data-a="tick" data-id="${esc(h.id)}" data-d="${d}" aria-label="Tandai ${esc(h.name)}">${v ? '✓' : ''}</button>
-    <div class="tx1"><div class="tl">${esc(label)}</div><div class="ts">${h.min ? h.min + ' menit · ' : ''}${esc(L.mini && h.mini && !v ? 'Versi mini hari berat' : h.extra ? 'Tugas tambahan' : progressHint(h, d) || h.target || '')}</div></div>
+    <div class="tx1"><div class="tl">${esc(label)}</div><div class="ts">${h.min ? h.min + ' menit · ' : ''}${esc(L.mini && h.mini && !v ? 'Versi mini hari berat' : h.extra ? 'Tugas tambahan' : progressHint(h, d) || h.target || '')}</div>${h.kind === 'wake' ? wakeInput(d) : ''}</div>
     <div class="act">${v === 1 ? '' : `<button class="btn sm ${isNow ? 'pri' : 'ghost'}" data-a="focus" data-id="${esc(h.id)}">Mulai</button>`}</div></li>`;
+}
+function wakeInput(d) {
+  const w = (S.log[d] || {}).wake || '', late = w ? hm2m(w) - hm2m(S.settings.wake) : 0;
+  return `<label class="wakein"><span>Aku bangun pukul</span><input type="time" data-a="wakeAt" data-d="${d}" value="${esc(w)}" aria-label="Jam bangun">${w ? `<span class="chip ${late <= 15 ? 'ok' : 'warn'}">${late <= 15 ? 'tepat waktu' : 'telat ' + (late >= 60 ? Math.floor(late / 60) + ' jam ' : '') + (late % 60 ? late % 60 + ' menit' : '')}</span>` : ''}</label>`;
 }
 function progressHint(h, d) {
   if (h.kind === 'lamar') { const w = wishes().length; return `${sentOn(d)}/${dailyTarget()} terkirim hari ini${w ? ` · ${w} lowongan menunggu dicoba` : ''}`; }
@@ -1305,6 +1309,12 @@ document.addEventListener('click', e => {
 document.addEventListener('change', e => {
   const el = e.target, a = el.dataset.a;
   if (a === 'apSt') { const o = S.apps[el.dataset.id]; if (o.st !== el.value) o.hist = (o.hist || []).concat([[today(), el.value]]); o.st = el.value; stamp(o); save(); toast(el.value === 'Interview' ? 'Interview! Siapkan cerita proyek skripsimu.' : el.value === 'Offering' || el.value === 'Diterima' ? 'Selamat! Kerja kerasmu berbuah.' : el.value === 'Ditolak' ? 'Belum jodoh. Satu pintu tertutup, lanjut ketuk pintu lain.' : 'Status diperbarui'); render(); }
+  if (a === 'wakeAt') {
+    const d = el.dataset.d || today(), L = dayLog(d);
+    if (el.value) { L.wake = el.value; const ok = hm2m(el.value) <= hm2m(S.settings.wake) + 15; toast(ok ? `Bangun ${el.value}, tepat waktu.` : `Bangun ${el.value} tercatat. Besok coba sedikit lebih awal.`); }
+    else { delete L.wake; if (L.done) delete L.done.bangun; }
+    stamp(L); save(); render();
+  }
   if (a === 'opSt') { const o = S.opps[el.dataset.id]; o.st = el.value; stamp(o); save(); render(); }
   if (a === 'rdSt') { S.reads[el.dataset.k] = stamp({ st: el.value }); save(); render(); }
 });
