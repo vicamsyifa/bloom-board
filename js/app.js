@@ -783,6 +783,8 @@ const debtLeft = x => Math.max(0, (x.a || 0) - (x.paid || 0));
 const bills = () => live(S.bills).map(([id, x]) => Object.assign({ id }, x)).sort((a, b) => (a.day || 0) - (b.day || 0));
 function billDue(b, mo) { const [y, m] = mo.split('-').map(Number), dim = new Date(y, m, 0).getDate(); return `${mo}-${pad(Math.min(dim, Math.max(1, +b.day || 1)))}`; }
 const billPaid = (b, mo) => !!(b.paid || {})[mo];
+// bulan pertama tagihan berlaku (tagihan tidak ditampilkan di bulan sebelum dibuat)
+const billFrom = b => (b.since || (b.u ? ymd(new Date(b.u)) : today())).slice(0, 7);
 function newTx(o) { const id = uid(); S.tx[id] = stamp(o); if (o.acc && (o.t === 'in' || o.t === 'out')) setS('lastAcc', o.acc); return id; }
 
 function accModal(id) {
@@ -846,7 +848,7 @@ function billModal(id) {
   <div class="full row"><button class="btn pri">Simpan</button>${id ? `<button type="button" class="btn ghost" data-a="delBill" data-id="${id}">Hapus</button>` : ''}</div></form>`);
   $('#fBill').onsubmit = e => {
     e.preventDefault(); const f = new FormData(e.target);
-    S.bills[id || uid()] = stamp(Object.assign({}, b, { name: f.get('name').trim(), a: parseAmt(f.get('a')), day: Math.min(31, Math.max(1, +f.get('day') || 1)), c: f.get('c'), acc: f.get('acc') || '' }));
+    S.bills[id || uid()] = stamp(Object.assign({ since: today() }, b, { name: f.get('name').trim(), a: parseAmt(f.get('a')), day: Math.min(31, Math.max(1, +f.get('day') || 1)), c: f.get('c'), acc: f.get('acc') || '' }));
     save(); closeModal(); render();
   };
 }
@@ -891,7 +893,7 @@ function debtPayModal(id) {
 }
 function billAlerts(t = today()) {
   const mo = t.slice(0, 7);
-  return bills().filter(b => !billPaid(b, mo)).map(b => ({ b, n: diffDays(t, billDue(b, mo)) })).filter(x => x.n <= 3);
+  return bills().filter(b => billFrom(b) <= mo && !billPaid(b, mo)).map(b => ({ b, n: diffDays(t, billDue(b, mo)) })).filter(x => x.n <= 3);
 }
 
 R.uang = () => {
@@ -904,7 +906,7 @@ R.uang = () => {
   const as = accs(), bal = Object.fromEntries(as.map(a => [a.id, balance(a.id)]));
   const total = as.reduce((s, a) => s + bal[a.id], 0), liquid = as.filter(a => LIQ.includes(a.kind)).reduce((s, a) => s + bal[a.id], 0);
   const ds = debts().filter(x => debtLeft(x) > 0), owe = ds.filter(x => x.dir === 'utang').reduce((s, x) => s + debtLeft(x), 0), owed = ds.filter(x => x.dir === 'piutang').reduce((s, x) => s + debtLeft(x), 0);
-  const bl = bills(), unpaid = cur ? bl.filter(b => !billPaid(b, mo)) : [], unpaidSum = unpaid.reduce((s, b) => s + (b.a || 0), 0);
+  const bl = bills().filter(b => billFrom(b) <= mo), unpaid = cur ? bl.filter(b => !billPaid(b, mo)) : [], unpaidSum = unpaid.reduce((s, b) => s + (b.a || 0), 0);
   const tips = [];
   const totalB = Object.values(bc).reduce((s, v) => s + (+v || 0), 0);
   if (cur) {
