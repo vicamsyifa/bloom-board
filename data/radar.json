@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22 15:58",
+  "updated": "2026-12-23 14:55",
   "items": [
     {
       "title": "BNI ODP Transaction Banking",
@@ -11,13 +11,31 @@
       "found": "2026-12-17"
     },
     {
+      "title": "CPNS 2026 (sekitar 154 ribu formasi)",
+      "org": "BKN / Panselnas",
+      "cat": "cpns",
+      "url": "https://sscasn.bkn.go.id/",
+      "deadline": "2026-12-27",
+      "note": "Pendaftaran diperpanjang dari 21 ke 27 Desember 2026 (Surat Kepala BKN 9002/2026, dikutip Kontan dan detik); jangan tunggu hari terakhir. Cari formasi S1 yang menerima Robotika/AI atau rumpun informatika; SKD dijadwalkan 2-21 Februari 2027.",
+      "found": "2026-12-23"
+    },
+    {
       "title": "DBC Group Management Trainee (MT) 2027",
       "org": "DBC Group",
       "cat": "mt",
-      "url": "https://career.unair.ac.id/",
+      "url": "https://careers.its.ac.id/lowongan/7E75E5B9-BD0C-4C2A-8B11-C9C3BDC1F0FC",
       "deadline": "2026-12-31",
-      "note": "S1 semua jurusan, IPK min. 3,00, fresh graduate (pengalaman maks. 1 tahun); penempatan bisa di Surabaya atau Ngoro. Diumumkan lewat portal karier UNAIR (kampusmu) per 27 Okt 2026 menurut berita optika.id; cari lowongannya di portal PKKA UNAIR.",
+      "note": "S1, IPK min. 3,00, pengalaman maks. 1 tahun; penempatan Jakarta, Cibitung, Cikarang, Surabaya, atau Ngoro. Tenggat 31 Desember tercantum di portal karier ITS; juga diumumkan lewat portal karier UNAIR, jadi coba akun UNAIR dulu.",
       "found": "2026-12-11"
+    },
+    {
+      "title": "PMDP #14 - Pako Manufacturing Professional Development Program",
+      "org": "PAKO Group",
+      "cat": "mt",
+      "url": "https://careers.its.ac.id/lowongan/FFBAC537-6479-4528-885F-0B0B29DB3ABE",
+      "deadline": "2026-12-31",
+      "note": "S1 Elektro, Mesin, Industri, Kimia, atau Material; fresh graduate atau pengalaman maks. 1 tahun, siap di Karawang dan luar negeri. Magang manufaktur di Yamaha relevan, tetapi Robotika tidak disebut; tanyakan dulu ke careersinfo@its.ac.id soal jurusan dan alumni non-ITS.",
+      "found": "2026-12-23"
     },
     {
       "title": "SAIGE Residential Fellowship 2027 (riset AI safety, Jerman)",
@@ -101,6 +119,24 @@
       "found": "2026-12-15"
     },
     {
+      "title": "Sales Engineer Automation",
+      "org": "PT Kresna Karya Teknologi",
+      "cat": "kerja",
+      "url": "https://careers.its.ac.id/lowongan/DC71D42A-D70D-4DF9-9CCC-6A6104B93728",
+      "deadline": "2027-01-15",
+      "note": "Fresh graduate D4/S1 Elektro, Otomasi, Mekatronika, Instrumentasi, atau terkait; minat PLC, SCADA, IoT dan siap dinas luar kota. Dekat dengan latar robotika/IoT, tetapi tugas utamanya penjualan; lokasi kerja tidak dicantumkan.",
+      "found": "2026-12-23"
+    },
+    {
+      "title": "Indosat iAccelerate Management Trainee Batch 2027",
+      "org": "Indosat Ooredoo Hutchison",
+      "cat": "mt",
+      "url": "https://careers.ioh.co.id/",
+      "deadline": "2027-01-22",
+      "note": "Program 2 tahun dengan 4 rotasi, ada fungsi AI, Data & Digital; tenggat tercantum di portal karier ITS. Menurut hasil pencarian: IPK min. 3,50 dan pengalaman maks. 2 tahun, jadi IPK 3,56 memenuhi; pastikan syaratnya di situs Indosat.",
+      "found": "2026-12-23"
+    },
+    {
       "title": "AISS Erasmus Mundus (AI for Sustainable Societies) 2027-2029",
       "org": "Konsorsium AISS",
       "cat": "beasiswa",
@@ -160,7 +196,7 @@
       "cat": "bumn",
       "url": "https://jobs.talentics.id/pt-bank-mandiri-persero-tbk/officer-development-program-bank-mandiri-2027",
       "deadline": "2027-07-31",
-      "note": "Portal Talentics mencatat tutup 31 Juli 2027, tetapi halaman karier resmi Mandiri per 17 Desember masih menulis ODP \"closed\"; cek tombol daftar. Menurut media: S1 IPK min. 3,00, usia maks. 25, belum menikah; jalur IT cocok untuk latar AI/software.",
+      "note": "Tenggat simpang siur: Talentics mencatat 31 Juli 2027, sedangkan portal karier ITS memuat ODP 2026 (termasuk jalur IT) sampai 31 Desember 2026; cek tombol daftar secepatnya. S1 IPK min. 3,00, usia maks. 25, lajang; jalur IT cocok untuk latar AI/software.",
       "found": "2026-12-16"
     },
     {
