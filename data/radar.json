@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23 14:55",
+  "updated": "2026-12-24 11:22",
   "items": [
     {
       "title": "BNI ODP Transaction Banking",
@@ -7,7 +7,7 @@
       "cat": "bumn",
       "url": "https://www.kalibrr.com/c/pt-bank-negara-indonesia-persero-tbk/jobs/262080/officer-development-program-odp-transaction-banking",
       "deadline": "2026-12-24",
-      "note": "S1 bidang relevan, IPK min. 3,00, usia maks. 26, belum menikah, TOEFL min. 450 atau TOEIC 400 dengan sertifikat resmi (bukan prediksi). IPK 3,56 memenuhi; daftar hanya kalau sertifikatnya sudah ada.",
+      "note": "HARI TERAKHIR: Kalibrr mencatat tutup 24 Desember tengah malam WIB. S1 IPK min. 3,00, usia maks. 26, belum menikah, tidak ada keluarga inti di BNI, TOEFL min. 450 atau TOEIC 400; IPK 3,56 memenuhi, daftar hanya kalau skornya sudah ada.",
       "found": "2026-12-17"
     },
     {
@@ -54,15 +54,6 @@
       "deadline": "2027-01-08",
       "note": "Batch Januari 2027 dibuka 4 Desember 2026 - 8 Januari 2027 untuk mahasiswa akhir dan fresh graduate (halaman resmi BCA Karir; tidak ada jalur IT). Menurut media: S1 IPK min. 3,00 dan usia maks. 24 tahun; IPK 3,56 memenuhi.",
       "found": "2026-12-16"
-    },
-    {
-      "title": "DEAI Erasmus Mundus (Data Engineering & Artificial Intelligence) 2027-2029",
-      "org": "Konsorsium DEAI (koordinator ULB, Belgia)",
-      "cat": "beasiswa",
-      "url": "https://deai.ulb.be/",
-      "deadline": "2027-01-11",
-      "note": "Tenggat beasiswa EM 11 Januari 2027 pukul 12.00 GMT, surat rekomendasi 18 Januari, menurut portal pihak ketiga (situs resmi tidak bisa dibuka; pastikan di sana). Mensyaratkan S1 dengan porsi ilmu komputer dan bahasa Inggris B2; cek apakah transkrip robotika/AI memenuhi.",
-      "found": "2026-12-12"
     },
     {
       "title": "EDISS Erasmus Mundus (Data-Intensive Intelligent Software Systems) 2027-2029",
@@ -128,12 +119,21 @@
       "found": "2026-12-23"
     },
     {
+      "title": "DEAI Erasmus Mundus (Data Engineering & Artificial Intelligence) 2027-2029",
+      "org": "Konsorsium DEAI (koordinator ULB, Belgia)",
+      "cat": "beasiswa",
+      "url": "https://deai.ulb.be/home/students/admission/",
+      "deadline": "2027-01-18",
+      "note": "Halaman resmi: tenggat beasiswa EM 18 Januari 2027 pukul 11.00 UTC (18.00 WIB), surat rekomendasi 25 Januari. Perlu S1 dan bahasa Inggris B2 (contoh: TOEFL iBT 72 atau IELTS 5,5); cocok untuk latar AI, tetapi cek kecocokan transkrip.",
+      "found": "2026-12-12"
+    },
+    {
       "title": "Indosat iAccelerate Management Trainee Batch 2027",
       "org": "Indosat Ooredoo Hutchison",
       "cat": "mt",
       "url": "https://careers.ioh.co.id/",
       "deadline": "2027-01-22",
-      "note": "Program 2 tahun dengan 4 rotasi, ada fungsi AI, Data & Digital; tenggat tercantum di portal karier ITS. Menurut hasil pencarian: IPK min. 3,50 dan pengalaman maks. 2 tahun, jadi IPK 3,56 memenuhi; pastikan syaratnya di situs Indosat.",
+      "note": "Situs resmi Indosat: batch 2027 sudah dibuka, daftar sebelum 22 Januari 2027. Program 2 tahun dengan 4 rotasi, ada fungsi AI, Data & Digital; menurut hasil pencarian IPK min. 3,50 (belum terkonfirmasi di situs resmi), jadi IPK 3,56 memenuhi.",
       "found": "2026-12-23"
     },
     {
