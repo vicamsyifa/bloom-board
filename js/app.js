@@ -24,6 +24,10 @@ const WEEK = [1, 2, 3, 4, 5, 6, 0];
 const live = o => Object.entries(o || {}).filter(([, v]) => v && !v.del);
 const stamp = o => { o.u = Date.now(); return o; };
 const TOEFL_URL = 'https://vicamsyifa.github.io/toefl-30-hari/';
+const SKD_URL = 'https://garytheznailzz.github.io/skd-cpns/';
+// Roadmap SKD 24 Des 2026 – 31 Jan 2027 (data/skd.js). Hari 's' = simulasi, selain itu hari belajar biasa.
+const SKD_DAY = Object.fromEntries(((window.SKD || {}).roadmap || []).map(r => [r[0], { title: r[1], sim: r[3] === 's', src: r[4] }]));
+const SKD_SIM = { app: 'di aplikasi SKD', bkn: 'di laman CAT resmi BKN', buku: 'dengan satu paket dari buku' };
 
 /* ---------- kebiasaan bawaan ---------- */
 // days: 0 = Minggu … 6 = Sabtu. every: berulang tiap N hari (bodycare). kind: kebiasaan yang punya layar khusus.
@@ -35,8 +39,11 @@ const H0 = [
   { id: 'lamar', kind: 'lamar', name: 'Kirim 3 lamaran', time: '08:30', min: 60, days: WD, target: 'Minimal 3 lamaran terkirim dan tercatat hari ini', mini: 'Kirim 1 lamaran' },
   { id: 'ceklamar', name: 'Cek email & status lamaran', time: '09:30', min: 10, days: WD, target: 'Balas email, perbarui status, follow-up lamaran 7+ hari', mini: 'Buka email sekali' },
   { id: 'course', kind: 'course', name: 'Lanjutkan course', time: '10:00', min: 45, days: [1, 3, 5], target: 'Sertifikat selesai lalu diunggah ke LinkedIn', mini: 'Tonton 1 video course' },
-  { id: 'peluang', kind: 'peluang', name: 'Radar peluang: beasiswa, BUMN, CPNS', time: '13:00', min: 30, days: [2, 5], target: 'Cek 3 sumber resmi, simpan peluang yang cocok beserta tenggatnya', mini: 'Buka 1 sumber resmi' },
-  { id: 'azkie', name: 'Editan Azkie English', time: '13:30', min: 90, days: [2, 4, 6], target: 'Editan selesai sesuai tenggat', mini: 'Kerjakan 15 menit dulu' },
+  // Satu blok utuh 3 jam. Urutan dan menitnya sama dengan "Jam SKD" di aplikasi SKD.
+  { id: 'skdblok', kind: 'skd', name: 'Jam SKD', time: '10:45', min: 180, days: ALL, target: 'Tes ingatan, buku, pelatih, lalu asah kelemahan. Istirahat sudah termasuk.', mini: 'Satu blok versi mini, 10 menit', link: SKD_URL },
+  { id: 'skdsim', kind: 'skd', sim: true, name: 'Jam SKD: simulasi', time: '08:15', min: 180, days: ALL, target: '110 soal dalam 100 menit tanpa jeda, lalu bedah 10 soal yang salah', mini: 'Simulasi mini 25 soal', link: SKD_URL },
+  { id: 'peluang', kind: 'peluang', name: 'Radar peluang: beasiswa, BUMN, CPNS', time: '15:45', min: 30, days: [2, 5], target: 'Cek 3 sumber resmi, simpan peluang yang cocok beserta tenggatnya', mini: 'Buka 1 sumber resmi' },
+  { id: 'azkie', name: 'Editan Azkie English', time: '14:00', min: 90, days: [2, 4, 6], target: 'Editan selesai sesuai tenggat', mini: 'Kerjakan 15 menit dulu' },
   { id: 'kulik', kind: 'kulik', name: 'Kulik bisnis / konten', time: '16:00', min: 45, days: [3, 6], target: 'Rabu: peluang cuan & bisnis. Sabtu: konten. Catat 1 temuan.', mini: 'Tulis 3 ide di catatan' },
   { id: 'uang', kind: 'uang', name: 'Catat uang hari ini', time: '20:30', min: 3, days: ALL, target: 'Semua pengeluaran dan pemasukan hari ini tercatat', mini: 'Catat pengeluaran terbesar' },
   { id: 'skincare', name: 'Skincare malam', time: '21:00', min: 10, days: ALL, target: 'Cuci muka, toner/serum, pelembap', mini: 'Cuci muka + pelembap' },
@@ -51,6 +58,8 @@ const HOW = {
   lamar: ['Buka Peluang → Cari cepat atau Radar, pilih 3 lowongan yang syaratnya kamu penuhi minimal 60%', 'Sesuaikan CV dan surat lamaran untuk setiap lowongan', 'Buka "Cek sebelum kirim" di form Tambah lamaran', 'Kirim, lalu langsung catat di Lamaran supaya hitungan harian terisi'],
   ceklamar: ['Buka email (termasuk folder spam/promosi)', 'Perbarui status lamaran yang ada kabarnya', 'Follow-up lamaran yang sudah 7+ hari tanpa kabar (template ada di Lamaran)'],
   course: ['Lanjutkan dari video/modul terakhir', 'Tulis 1 hal yang kamu pelajari di catatan', 'Perbarui persen progres course di Pengaturan', 'Kalau sertifikat sudah keluar: LinkedIn → Add section → Licenses & certifications'],
+  skdblok: ['Buka aplikasi SKD 2027 di laptop. HP di ruangan lain', 'Menit 0: tes ingatan, 10 menit', 'Menit 10: Buku Paten, 60 menit, lalu catat halaman', 'Menit 70: istirahat dan makan, 30 menit', 'Menit 100: pelatih dan soal, 45 menit', 'Menit 145: berdiri dan minum, 5 menit', 'Menit 150: asah kelemahan, 30 menit', 'Tutup aplikasi. Tidak ada tugas SKD lagi hari ini'],
+  skdsim: ['Buka aplikasi SKD 2027. Siapkan kertas dan pensil', 'Menit 0: tes ingatan, 10 menit', 'Menit 15: simulasi 110 soal, 100 menit tanpa jeda', 'Menit 115: istirahat 20 menit', 'Menit 135: bedah 10 soal yang salah, 45 menit'],
   peluang: ['Buka Peluang → Sumber resmi, cek 3 sumber yang disarankan hari ini', 'Simpan yang cocok ke "Daftarku" beserta tenggatnya', 'Tandai sumber yang sudah dicek'],
   azkie: ['Lihat daftar editan dan tenggatnya', 'Kerjakan yang tenggatnya paling dekat', 'Ekspor, kirim, dan catat pemasukannya di Uang kalau sudah dibayar'],
   kulik: ['Rabu: buka Peluang → Cuan, pilih 1 ide, kerjakan langkah pertamanya', 'Sabtu: rencanakan atau buat 1 konten', 'Catat 1 temuan di Arah hidup → Eksperimen'],
@@ -110,11 +119,13 @@ function view_(h, d) {
   }
   if (h.kind === 'lamar') x.name = `Kirim ${dailyTarget()} lamaran`;
   if (h.kind === 'course' && S.settings.course) x.name = 'Course: ' + S.settings.course;
+  if (h.kind === 'skd' && SKD_DAY[d] && ['skdblok', 'skdsim'].includes(h.id)) x.target = h.id === 'skdblok' ? `Hari ini: ${SKD_DAY[d].title}. ${h.target}` : `${SKD_DAY[d].title}, ${SKD_SIM[SKD_DAY[d].src] || ''}. ${h.target}`;
   if (h.kind === 'kulik') x.name = dow(d) === 6 ? 'Kulik konten' : 'Kulik bisnis & peluang cuan';
   return x;
 }
 function activeOn(h, d) {
   if (h.off || !(h.days || []).includes(dow(d))) return false;
+  if (h.kind === 'skd') return !!SKD_DAY[d] && SKD_DAY[d].sim === !!h.sim;
   if (h.every) return ((diffDays(h.anchor || S.settings.start, d) % h.every) + h.every) % h.every === 0;
   return true;
 }
@@ -333,7 +344,7 @@ function focusModal(id) {
   let steps = HOW[h.id] || [];
   if (h.kind === 'gerak') steps = homeDay(today()) && !(S.habits.gerak && S.habits.gerak.min) ? B.homeRoutine.map(([a, b]) => a + (b ? ` · ${b}` : '')) : ['Pakai sepatu, isi botol air', `Jalan cepat ${h.min} menit: napas sedikit terengah tapi masih bisa bicara`, 'Kena sinar matahari pagi sekalian', 'Selesai: minum air, catat di sini'];
   if (h.kind === 'peluang') steps = steps.concat(['Saran hari ini: ' + todaysSources().map(s => s.name).join(', ')]);
-  const link = h.link ? `<a class="btn" href="${esc(S.settings.toefl || h.link)}" target="_blank" rel="noopener">Buka aplikasi TOEFL</a>` : h.kind === 'lamar' ? `<a class="btn" href="#peluang" data-close>Cari lowongan</a><button class="btn" data-a="addApp">Catat lamaran</button>` : h.kind === 'peluang' ? `<a class="btn" href="#peluang" data-close>Buka sumber resmi</a>` : h.kind === 'kulik' ? `<a class="btn" href="#peluang" data-a="cuanTab" data-close>Lihat ide cuan</a>` : '';
+  const link = h.link ? `<a class="btn" href="${esc(h.kind === 'skd' ? h.link : S.settings.toefl || h.link)}" target="_blank" rel="noopener">Buka aplikasi ${h.kind === 'skd' ? 'SKD' : 'TOEFL'}</a>` : h.kind === 'lamar' ? `<a class="btn" href="#peluang" data-close>Cari lowongan</a><button class="btn" data-a="addApp">Catat lamaran</button>` : h.kind === 'peluang' ? `<a class="btn" href="#peluang" data-close>Buka sumber resmi</a>` : h.kind === 'kulik' ? `<a class="btn" href="#peluang" data-a="cuanTab" data-close>Lihat ide cuan</a>` : '';
   modal(`<div class="focus"><span class="eyebrow">Mode fokus</span><h2 style="margin-top:6px">${esc(L.mini && h.mini ? h.mini : h.name)}</h2>
     <p class="mute">${esc(L.mini && h.mini ? 'Versi mini. Selesai versi ini sudah dihitung.' : h.target || '')}</p>
     <div class="clock" id="clock">${fmtClock(focusT.end ? Math.max(0, (focusT.end - Date.now()) / 1000) : focusT.left)}</div>
@@ -468,8 +479,9 @@ function editHabitModal(id) {
 function icsExport() {
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Bloom Board//ID', 'CALSCALE:GREGORIAN'];
   const BY = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'], t = today(), stampZ = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
-  const ev = (id, name, start, min, rrule, desc) => { const s = start.replace(/-/g, '') + 'T' + (name.time || '').replace(':', '') + '00'; lines.push('BEGIN:VEVENT', 'UID:' + id + '@bloomboard', 'DTSTAMP:' + stampZ, 'DTSTART:' + s, 'DURATION:PT' + Math.max(5, min) + 'M', 'RRULE:' + rrule, 'SUMMARY:' + name.name.replace(/[,;]/g, ' '), 'DESCRIPTION:' + (desc || '').replace(/[,;\n]/g, ' '), 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + name.name.replace(/[,;]/g, ' '), 'TRIGGER:-PT0M', 'END:VALARM', 'END:VEVENT'); };
+  const ev = (id, name, start, min, rrule, desc) => { const s = start.replace(/-/g, '') + 'T' + (name.time || '').replace(':', '') + '00'; lines.push('BEGIN:VEVENT', 'UID:' + id + '@bloomboard', 'DTSTAMP:' + stampZ, 'DTSTART:' + s, 'DURATION:PT' + Math.max(5, min) + 'M', ...(rrule ? ['RRULE:' + rrule] : []), 'SUMMARY:' + name.name.replace(/[,;]/g, ' '), 'DESCRIPTION:' + (desc || '').replace(/[,;\n]/g, ' '), 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + name.name.replace(/[,;]/g, ' '), 'TRIGGER:-PT0M', 'END:VALARM', 'END:VEVENT'); };
   habits().filter(h => !h.off && h.time && (h.days || []).length).forEach(h => {
+    if (h.kind === 'skd') return Object.keys(SKD_DAY).filter(d => d >= t && activeOn(h, d)).forEach(d => { const v = view_(h, d); ev(h.id + '-' + d, { name: v.name, time: h.time }, d, v.min, '', v.target); });
     let s = t; if (h.every) { s = h.anchor || t; while (s < t) s = addDays(s, h.every); } else while (!h.days.includes(dow(s))) s = addDays(s, 1);
     const v = view_(h, s);
     ev(h.id, { name: v.kind === 'gerak' ? 'Olahraga' : v.name, time: h.time }, s, v.min || 10, h.every ? `FREQ=DAILY;INTERVAL=${h.every}` : `FREQ=WEEKLY;BYDAY=${h.days.map(i => BY[i]).join(',')}`, h.target);

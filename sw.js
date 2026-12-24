@@ -1,7 +1,7 @@
 // Service worker: aplikasi tetap bisa dibuka tanpa internet. Jaringan dulu, salinan tersimpan saat offline.
-const CACHE = 'bloom-v9';
-const FILES = ['./', './index.html', './css/app.css?v=5', './js/firebase-config.js?v=1', './js/app.js?v=9', './manifest.webmanifest',
-  './data/peluang.js', './data/cuan.js', './data/bacaan.js', './data/arah.js', './icons/icon-192.png', './icons/icon-512.png'];
+const CACHE = 'bloom-v10';
+const FILES = ['./', './index.html', './css/app.css?v=5', './js/firebase-config.js?v=1', './js/app.js?v=10', './manifest.webmanifest',
+  './data/peluang.js', './data/cuan.js', './data/bacaan.js', './data/arah.js', './data/skd.js', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
